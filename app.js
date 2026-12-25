@@ -16,19 +16,15 @@ const letters = WORD.map((c, i) => {
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'l';
-  const solo = new Image();
-  solo.className = 'solo';
-  solo.alt = '';
-  el.append(solo);
   word.append(el);
-  return { c, i, el, solo, f: 1, v: 0, project: null, layer: null };
+  return { c, i, el, f: 1, v: 0, project: null, layer: null };
 });
 const ring = Object.assign(document.createElement('i'), { className: 'focus-ring' });
 word.append(ring);
 word.classList.add('live-word');
 
 let W = 0, H = 0, gap = 0, wide = 2.05, rest = 0.84;
-let focus = -1, soloId = null, queue = 0, raf = 0, last = 0;
+let focus = -1, queue = 0, raf = 0, last = 0;
 let paused = false, hovering = false, visible = true, timer = 0;
 
 function sizeLayer(l) {
@@ -53,7 +49,7 @@ async function show(l, project, instant) {
   layer.className = instant ? 'lay' : 'lay up';
   layer.append(img);
   const old = l.layer;
-  l.solo.before(layer);
+  l.el.append(layer);
   l.layer = layer;
   l.project = project;
   l.el.setAttribute('aria-label', `${t.open}: ${project.name}`);
@@ -82,10 +78,8 @@ function paint() {
     l.el.style.width = `${w}px`;
     l.el.style.transform = `translateX(${x.toFixed(2)}px)`;
     l.el.style.clipPath = `path(evenodd, "${letterPath(l.c, w, H)}")`;
-    if (soloId) l.solo.style.transform = `translateX(${(-x).toFixed(2)}px)`;
     place(l);
   });
-  if (soloId) capText.style.transform = 'none';
   const f = letters[focus];
   if (f) {
     const max = capText.parentNode.clientWidth - capText.offsetWidth - (innerWidth > 760 ? 130 : 110);
@@ -118,7 +112,7 @@ function wake() {
 }
 
 function caption() {
-  const p = soloId ? byId[soloId] : letters[focus]?.project;
+  const p = letters[focus]?.project;
   if (!p) return;
   capText.replaceChildren(Object.assign(document.createElement('b'), { textContent: p.name }), Object.assign(document.createElement('span'), { textContent: p.kind }));
 }
@@ -142,28 +136,13 @@ function nextProject() {
 
 function tick() {
   clearTimeout(timer);
-  if (paused || hovering || soloId || !visible || document.hidden || calm.matches) return;
+  if (paused || hovering || !visible || document.hidden || calm.matches) return;
   timer = setTimeout(() => {
     const i = (focus + 1) % letters.length;
     setFocus(i);
     show(letters[i], nextProject());
     tick();
   }, 2900);
-}
-
-function solo(id) {
-  if (id === soloId) return;
-  soloId = id;
-  document.body.classList.toggle('solo-page', !!id);
-  document.body.style.backgroundColor = id ? byId[id].color : '';
-  if (id) {
-    letters.forEach((l) => { l.solo.src = byId[id].wide; });
-    setFocus(-1);
-    paint();
-  }
-  caption();
-  word.classList.toggle('solo-on', !!id);
-  tick();
 }
 
 function measure() {
@@ -173,7 +152,7 @@ function measure() {
   gap = Math.max(4, W * 0.0095);
   // na uskom ekranu slova se manje razvlače da riječ ostane čitljiva
   [wide, rest] = W < 600 ? [1.6, 0.9] : [2.05, 0.84];
-  letters.forEach((l) => { l.solo.style.width = `${W}px`; l.solo.style.height = `${H}px`; sizeLayer(l); });
+  letters.forEach((l) => { sizeLayer(l); });
   paint();
 }
 
@@ -198,18 +177,6 @@ word.addEventListener('click', (e) => {
   const l = e.detail ? letterAt(e.clientX) : letters.find((x) => x.el === e.target);
   if (l?.project) go(l.project.id, l);
 });
-
-for (const a of $$('#names a')) {
-  a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') solo(a.dataset.id); });
-  a.addEventListener('pointerleave', () => solo(null));
-  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) solo(a.dataset.id); });
-  a.addEventListener('blur', () => solo(null));
-  a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    go(a.dataset.id, letters[3]);
-  });
-}
 
 function setPaused(v) {
   paused = v;
@@ -261,7 +228,6 @@ function go(id, l) {
     path.setAttribute('transform', `translate(${x - px * k} ${y - py * k}) scale(${k})`);
     path.setAttribute('opacity', clamp(p * 6, 0, 1));
     if (p < 1) return requestAnimationFrame(frame);
-    solo(null);
     openWork(id);
     svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 60, fill: 'both' }).finished.then(() => { svg.remove(); travelling = false; });
   };
@@ -284,7 +250,7 @@ if (calm.matches) { focus = -1; } else { focus = -1; wake(); setTimeout(() => { 
     queued = false;
     document.documentElement.classList.toggle('scrolled', scrollY > word.offsetHeight * 0.9);
     const h = top.offsetHeight, w = document.documentElement.clientWidth, mid = w / 2;
-    const boxes = zones.map((z) => [z.dataset.bar || (scrollY > 2 ? document.body.style.backgroundColor || '#fff' : 'transparent'), z.getBoundingClientRect()]);
+    const boxes = zones.map((z) => [z.dataset.bar || (scrollY > 2 ? '#fff' : 'transparent'), z.getBoundingClientRect()]);
     const at = (x, y) => boxes.findLast(([, b]) => b.top <= y && b.bottom > y && b.left <= x && b.right > x)?.[0] ?? 'transparent';
     const row = (y) => [at(1, y), at(w - 2, y)];
     const a = row(0), b = row(h - 1);
@@ -297,7 +263,6 @@ if (calm.matches) { focus = -1; } else { focus = -1; wake(); setTimeout(() => { 
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paintBar); } };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  new MutationObserver(ask).observe(document.body, { attributeFilter: ['style'] });
   paintBar();
 }
 

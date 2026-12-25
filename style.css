@@ -15,7 +15,7 @@
 
 * { box-sizing: border-box; }
 html { scrollbar-color: #000 #fff; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 19px/1.5 Figtree, system-ui, sans-serif; transition: background-color .5s; overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 19px/1.5 Figtree, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
@@ -56,7 +56,7 @@ h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 
 /* prvi ekran */
 .hero { padding: 4px var(--edge) clamp(40px, 4.4vw, 68px); }
-.word { position: relative; height: clamp(196px, min(31vw, 43svh), 560px); touch-action: manipulation; user-select: none; }
+.word { position: relative; height: clamp(196px, min(34vw, 52svh), 640px); touch-action: manipulation; user-select: none; }
 .static, .static svg { width: 100%; height: 100%; display: block; }
 .live-word .static { display: none; }
 .l { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; background: #111; will-change: clip-path, transform; cursor: pointer; }
@@ -65,8 +65,6 @@ h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .l .lay.up { transform: translateY(101%); transition: none; }
 .l .lay.out { transform: translateY(-40%); }
 .l .lay img { width: 100%; max-width: none; animation: pan 26s linear infinite alternate; }
-.l .solo { position: absolute; top: 0; left: 0; max-width: none; object-fit: cover; opacity: 0; transition: opacity .35s; }
-.solo-on .l .solo { opacity: 1; }
 .paused .l .lay img { animation-play-state: paused; }
 @keyframes pan { to { transform: translateY(var(--pan, 0)); } }
 .focus-ring { position: absolute; bottom: -9px; left: 0; height: 5px; background: var(--ink); opacity: 0; }
@@ -77,16 +75,11 @@ h3 { font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .cap b { font-weight: 800; }
 .cap span { margin-left: .5em; }
 .cap button { position: absolute; right: 0; top: 4px; font-weight: 600; font-size: 16px; padding: 10px 0 10px 24px; background: var(--paper); text-decoration: underline; text-underline-offset: .18em; }
-.solo-page .cap button { background: transparent; }
 
 .hero-text { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 28px clamp(32px, 6vw, 110px); align-items: start; margin-top: clamp(10px, 2.2svh, 30px); }
-h1 { font-weight: 800; font-size: clamp(36px, 4.5vw, 70px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-weight: 800; font-size: clamp(39px, 4.7vw, 76px); line-height: 1; letter-spacing: -.035em; text-wrap: balance; }
 .hero-text p { max-width: 38ch; }
 .hero-text .btn { margin-top: 22px; }
-.names { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2.4vw, 38px); margin-top: clamp(28px, 2.9vw, 50px); font-size: clamp(21px, 1.9vw, 28px); font-weight: 700; letter-spacing: -.02em; }
-.names a { display: block; padding: 4px 6px; margin-left: -6px; border-radius: 6px; text-decoration: none; background: linear-gradient(var(--c) 0 0) 6px calc(100% - 3px) / calc(100% - 12px) 5px no-repeat; transition: background-size .25s var(--ease), background-position .25s var(--ease); }
-.names a:hover, .names a:focus-visible { background-position: 0 100%; background-size: 100% 100%; }
-.solo-page .names a:hover, .solo-page .names a:focus-visible { background: #000; color: var(--c); }
 
 /* usluge: svaka je scena preko cijele širine, u njoj glumi stvarni rad */
 .sc { position: relative; overflow: clip; background: var(--c); }
@@ -325,6 +318,7 @@ legend, .f label { font-weight: 700; padding: 0; margin-bottom: 10px; display: b
   .wide { display: none; }
   .hero-text, .sc-head, .sc-app, .order, .ask .in, .skills .in { grid-template-columns: minmax(0, 1fr); }
   .hero-text .btn { margin-top: 18px; }
+  .word { height: clamp(196px, 31svh, 280px); }
   .cap { height: 74px; }
   .cap span { display: block; margin: 0; }
   .sc-head { padding-block: calc(var(--bar) + 8px) 28px; gap: 16px; }
@@ -398,4 +392,4 @@ legend, .f label { font-weight: 700; padding: 0; margin-bottom: 10px; display: b
 .top nav a:not(.btn), .logo { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 760px) { .top nav a.wide { display: none; } }
 .cap button, .top .btn.small { min-height: 44px; }
-.names a, .sk-out a, .more h3 a { min-height: 44px; display: inline-flex; align-items: center; }
+.sk-out a, .more h3 a { min-height: 44px; display: inline-flex; align-items: center; }
