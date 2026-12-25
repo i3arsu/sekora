@@ -232,16 +232,9 @@ new ResizeObserver(measure).observe(word);
 const PIVOT = { S: [0.5, 0.5], E: [0.18, 0.5], K: [0.18, 0.5], O: [0.16, 0.5], R: [0.18, 0.5], A: [0.5, 0.67] };
 let travelling = false;
 
-function land(id) {
-  const target = document.getElementById(id);
-  target.scrollIntoView({ behavior: 'instant', block: 'start' });
-  history.pushState(null, '', `#${id}`);
-  $('h3', target)?.focus({ preventScroll: true });
-}
-
 function go(id, l) {
   if (travelling) return;
-  if (calm.matches) return land(id);
+  if (calm.matches) return openWork(id);
   travelling = true;
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -269,7 +262,7 @@ function go(id, l) {
     path.setAttribute('opacity', clamp(p * 6, 0, 1));
     if (p < 1) return requestAnimationFrame(frame);
     solo(null);
-    land(id);
+    openWork(id);
     svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 60, fill: 'both' }).finished.then(() => { svg.remove(); travelling = false; });
   };
   requestAnimationFrame(frame);
@@ -291,7 +284,7 @@ if (calm.matches) { focus = -1; } else { focus = -1; wake(); setTimeout(() => { 
     queued = false;
     document.documentElement.classList.toggle('scrolled', scrollY > word.offsetHeight * 0.9);
     const h = top.offsetHeight, w = document.documentElement.clientWidth, mid = w / 2;
-    const boxes = zones.map((z) => [z.dataset.bar || 'transparent', z.getBoundingClientRect()]);
+    const boxes = zones.map((z) => [z.dataset.bar || (scrollY > 2 ? document.body.style.backgroundColor || '#fff' : 'transparent'), z.getBoundingClientRect()]);
     const at = (x, y) => boxes.findLast(([, b]) => b.top <= y && b.bottom > y && b.left <= x && b.right > x)?.[0] ?? 'transparent';
     const row = (y) => [at(1, y), at(w - 2, y)];
     const a = row(0), b = row(h - 1);
@@ -304,6 +297,7 @@ if (calm.matches) { focus = -1; } else { focus = -1; wake(); setTimeout(() => { 
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paintBar); } };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
+  new MutationObserver(ask).observe(document.body, { attributeFilter: ['style'] });
   paintBar();
 }
 
@@ -314,27 +308,99 @@ const steady = (el, change) => {
   scrollBy({ top: el.getBoundingClientRect().top - y, behavior: 'instant' });
 };
 
-/* ---------- usluge ---------- */
+/* ---------- rad preko cijelog ekrana ---------- */
+let shown = null, origin = null;
+const inset = (r) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
+const reveal = (d, back) => d.animate([{ clipPath: inset(origin.getBoundingClientRect()) }, { clipPath: 'inset(0px)' }], { duration: back ? 380 : 560, easing: 'cubic-bezier(.2, .8, .2, 1)', direction: back ? 'reverse' : 'normal' }).finished;
+
+function openFull(id, from) {
+  const d = document.getElementById(id);
+  if (shown === d) return;
+  if (shown) shut(true);
+  shown = d;
+  origin = from ?? null;
+  d.showModal();
+  d.scrollTop = 0;
+  $('h2', d).focus({ preventScroll: true });
+  $('.live', d)?.start();
+  if (origin && !calm.matches) reveal(d);
+}
+function openWork(id, from) {
+  history.pushState({ rad: id }, '', `#${id}`);
+  openFull(id, from);
+}
+function shut(now) {
+  const d = shown;
+  if (!d) return;
+  shown = null;
+  const end = () => { d.close(); $('.live', d)?.stop(); };
+  if (!now && origin?.isConnected && !calm.matches) reveal(d, true).then(end, end);
+  else end();
+}
+// natrag u pregledniku zatvara rad, a gumb i Esc rade isto što i natrag
+const leave = () => { if (history.state?.rad) history.back(); else { history.replaceState(null, '', location.pathname); shut(); } };
+addEventListener('popstate', () => { const id = location.hash.slice(1); if (byId[id]) openFull(id); else shut(); });
+for (const d of $$('.full')) {
+  $('.shut', d).addEventListener('click', leave);
+  d.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const id = a.hash.slice(1);
+  if (byId[id]) { e.preventDefault(); openWork(id, a); return; }
+  if (a.dataset.need) $$('#form [name=type]')[a.dataset.need].checked = true;
+  if (shown) {
+    e.preventDefault();
+    shut(true);
+    history.replaceState(null, '', a.hash);
+    document.getElementById(id).scrollIntoView({ behavior: 'instant' });
+  }
+});
+
+/* ---------- scene prate skrolanje ---------- */
 {
-  const rows = $$('#need .n-row'), panels = $$('#need .n-panel');
-  const side = matchMedia('(min-width: 900px)');
-  let now = 0, wait = 0;
-  const open = (i) => {
-    if (i === now) return;
-    now = i;
-    steady(rows[i], () => rows.forEach((row, k) => {
-      row.classList.toggle('on', k === i);
-      panels[k].classList.toggle('on', k === i);
-      row.firstChild.setAttribute('aria-expanded', k === i);
-    }));
+  const scenes = $$('.sc'), near = new Set();
+  let queued = false;
+  const run = () => {
+    queued = false;
+    for (const s of near) {
+      const r = s.getBoundingClientRect();
+      s.style.setProperty('--p', clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1).toFixed(4));
+    }
   };
-  rows.forEach((row, i) => {
-    row.firstChild.addEventListener('click', () => open(i));
-    // kratka stanka: prelazak mišem prema ploči ne mijenja uslugu usput
-    row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && side.matches) wait = setTimeout(open, 110, i); });
-    row.addEventListener('pointerleave', () => clearTimeout(wait));
-  });
-  for (const a of $$('[data-need]')) a.addEventListener('click', () => { $$('#form [name=type]')[a.dataset.need].checked = true; });
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
+  if (!calm.matches) {
+    const io = new IntersectionObserver((es) => { es.forEach((e) => near[e.isIntersecting ? 'add' : 'delete'](e.target)); ask(); });
+    scenes.forEach((s) => io.observe(s));
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+  }
+}
+
+/* ---------- pokreni kad dođe na ekran ---------- */
+const once = (el, fn, threshold = 0.45) => {
+  if (!el) return;
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
+  io.observe(el);
+};
+
+/* ---------- web: stranica pod prstom se širi ---------- */
+{
+  const strips = $$('.strip'), slim = matchMedia('(max-width: 760px)');
+  let touched = false;
+  const widen = (s) => strips.forEach((x) => x.classList.toggle('on', x === s));
+  for (const s of strips) {
+    s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { touched = true; widen(s); } });
+    s.addEventListener('focus', () => { if (s.matches(':focus-visible')) { touched = true; widen(s); } });
+    // na mobitelu prvi dodir rastvori stranicu, drugi je otvori preko cijelog ekrana
+    s.addEventListener('click', (e) => {
+      touched = true;
+      if (slim.matches && e.detail && !s.classList.contains('on')) { e.preventDefault(); widen(s); }
+    });
+  }
+  // jednom prođe kroz sve da se vidi da se šire
+  once($('#strips'), () => { if (!calm.matches) [1, 2, 3, 0].forEach((n, i) => setTimeout(() => { if (!touched) widen(strips[n]); }, 500 + i * 620)); }, 0.5);
 }
 
 /* ---------- vještine i gdje su korištene ---------- */
@@ -416,19 +482,13 @@ const steady = (el, change) => {
   }).observe(box);
 }
 
-/* ---------- pokreni kad dođe na ekran ---------- */
-const once = (el, fn, threshold = 0.45) => {
-  if (!el) return;
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { threshold });
-  io.observe(el);
-};
-
 /* ---------- živi prikaz stranica ---------- */
 for (const box of $$('.live')) {
   const btn = $('.live-on', box);
   let frame;
   const fit = () => {
     if (!frame) return;
+    if (!box.clientWidth) return;
     const small = box.clientWidth < 620;
     const vw = small ? 390 : 1360, k = box.clientWidth / vw;
     Object.assign(frame.style, { width: `${vw}px`, height: `${Math.ceil(box.clientHeight / k)}px`, transform: `scale(${k})` });
@@ -456,47 +516,32 @@ for (const box of $$('.live')) {
   btn.addEventListener('click', () => on(!box.classList.contains('on')));
   box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') on(false); });
   new ResizeObserver(fit).observe(box);
-  // na većim ekranima stranica se učita sama, na mobitelu tek na dodir
-  if (innerWidth > 760 && !navigator.connection?.saveData) once(box, load, 0.15);
+  // tuđa stranica učitava se tek kad je rad otvoren, a gasi kad se zatvori
+  box.start = () => { if (!navigator.connection?.saveData) load(); };
+  box.stop = () => { on(false); frame?.remove(); frame = null; box.classList.remove('wait', 'ready'); };
 }
 
-/* ---------- FitFolio ---------- */
+/* ---------- FitFolio: svaki označeni set diže kilažu ---------- */
 {
-  const phone = $('#gym'), feed = $('#gymFeed'), rest = $('#gymRest');
-  const btns = $$('button', phone);
-  let restId = 0, sec = 24 * 60 + 10, touched = false;
-  const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const startRest = () => {
-    clearInterval(restId);
-    const all = btns.every((b) => b.getAttribute('aria-pressed') === 'true');
-    rest.classList.add('show');
-    if (all) { $('b', rest).textContent = t.done; rest.style.setProperty('--r', 1); return; }
-    let left = 90;
-    const draw = () => { $('b', rest).textContent = `${t.rest} ${clock(left)}`; rest.style.setProperty('--r', left / 90); };
-    draw();
-    restId = setInterval(() => { left -= 1; draw(); if (left <= 0) { clearInterval(restId); rest.classList.remove('show'); } }, 1000);
+  const gym = $('#gym'), out = $('#lift'), sets = $$('.set', gym);
+  const text = (n) => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'de-DE');
+  let at = 540, touched = false, id = 0;
+  const count = () => {
+    const to = 540 * sets.filter((b) => b.getAttribute('aria-pressed') === 'true').length, from = at, t0 = performance.now();
+    cancelAnimationFrame(id);
+    if (calm.matches) { at = to; out.textContent = text(to); return; }
+    const frame = (now) => {
+      const p = clamp((now - t0) / 700, 0, 1);
+      at = from + (to - from) * (1 - (1 - p) ** 4);
+      out.textContent = text(at);
+      if (p < 1) id = requestAnimationFrame(frame);
+    };
+    id = requestAnimationFrame(frame);
+    out.parentNode.animate([{ transform: 'none' }, { transform: `translateY(${to > from ? -26 : 14}px)`, easing: 'cubic-bezier(.3, 0, .3, 1)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   };
-  const toggle = (b, i) => {
-    const v = b.getAttribute('aria-pressed') !== 'true';
-    b.setAttribute('aria-pressed', v);
-    b.parentNode.classList.toggle('done', v);
-    if (v) {
-      const li = document.createElement('li');
-      li.dataset.i = i;
-      li.append(Object.assign(document.createElement('b'), { textContent: `Ana, ${t.set} ${i + 1}: ` }), `${b.dataset.kg} kg × ${b.dataset.reps}`);
-      feed.prepend(li);
-      startRest();
-    } else {
-      $(`[data-i="${i}"]`, feed)?.remove();
-      clearInterval(restId);
-      rest.classList.remove('show');
-    }
-  };
-  btns.forEach((b, i) => b.addEventListener('click', () => { touched = true; toggle(b, i); }));
-  once(phone, () => {
-    setInterval(() => { sec += 1; $('#gymTime').textContent = clock(sec); }, 1000);
-    [700, 2500].forEach((d, i) => setTimeout(() => { if (!touched) toggle(btns[i], i); }, d));
-  });
+  const toggle = (b) => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); count(); };
+  sets.forEach((b) => b.addEventListener('click', () => { touched = true; toggle(b); }));
+  once(gym, () => setTimeout(() => { if (!touched) toggle(sets[1]); }, 900), 0.6);
 }
 
 /* ---------- jedna prijava ---------- */
@@ -512,39 +557,65 @@ for (const box of $$('.live')) {
   once(doors, () => setTimeout(() => { if (!touched) toggle(); }, 900), 0.6);
 }
 
-/* ---------- poruka u narudžbu ---------- */
+/* ---------- poruka u narudžbu: riječi lete na papir ---------- */
 {
-  const msg = $('#msg'), body = $('#slip'), meta = $('#slipMeta'), tabs = $$('#order .tabs button');
+  const stage = $('#order'), msg = $('#msg'), paper = $('#paper'), body = $('#slip'), meta = $('#slipMeta'), tabs = $$('.tabs button', stage);
   let run = 0;
   const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? 0 : ms));
-  const row = (tag, cells) => {
-    const [wrap, a, b] = tag === 'tr' ? ['tr', 'td', 'td'] : ['div', 'dt', 'dd'];
-    const el = document.createElement(wrap);
-    el.append(Object.assign(document.createElement(a), { textContent: cells[0] }), Object.assign(document.createElement(b), { textContent: cells[1] }));
-    return el;
-  };
+  const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  const spot = (el) => { const a = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, h: r.height }; };
   const write = (i) => {
-    msg.replaceChildren(...orders[i].text.split(/(\[[^\]]+\])/).filter(Boolean).map((s) => (s[0] === '[' ? Object.assign(document.createElement('mark'), { textContent: s.slice(1, -1) }) : s)));
+    $$('.fly', stage).forEach((f) => f.remove());
+    msg.replaceChildren(...orders[i].text.split(/(\[[^\]]+\])/).filter(Boolean).map((s) => (s[0] === '[' ? make('mark', s.slice(1, -1)) : s)));
     body.replaceChildren();
     meta.replaceChildren();
+  };
+  const fly = (mark, to) => {
+    const f = make('span', to.textContent), a = spot(mark), size = parseFloat(getComputedStyle(mark).fontSize), small = parseFloat(getComputedStyle(to).fontSize);
+    f.className = 'fly';
+    f.style.fontSize = `${size}px`;
+    stage.append(f);
+    const range = document.createRange();
+    range.selectNodeContents(to);
+    const b = spot(range), k = small / size;
+    const mid = [(a.x + b.x) / 2, Math.min(a.y, b.y) - 40];
+    f.animate([
+      { transform: `translate(${a.x}px, ${a.y}px)` },
+      { transform: `translate(${mid[0]}px, ${mid[1]}px) scale(${(1 + k) / 2}) rotate(-4deg)`, offset: 0.45 },
+      { transform: `translate(${b.x}px, ${b.y}px) scale(${k})` },
+    ], { duration: 620, easing: 'cubic-bezier(.45, 0, .25, 1)', fill: 'both' }).finished.then(() => { f.remove(); to.classList.remove('ink'); }, () => {});
+  };
+  // novi redak: papir se izdigne iz pisača za visinu retka
+  const print = (tag, cells, marks) => {
+    const [wrap, a, b] = tag === 'tr' ? ['tr', 'td', 'td'] : ['div', 'dt', 'dd'];
+    const row = document.createElement(wrap), one = make(a, cells[0]), two = make(b, cells[1]);
+    row.append(one, two);
+    const h0 = paper.offsetHeight;
+    (tag === 'tr' ? body : meta).append(row);
+    if (calm.matches) return;
+    const pairs = tag === 'tr' ? [[marks[0], two], [marks[1], one]] : [[marks[0], two]];
+    for (const [m, cell] of pairs) if (m) { cell.classList.add('ink'); fly(m, cell); }
+    paper.animate([{ transform: `translateY(${paper.offsetHeight - h0}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   };
   const read = async (i) => {
     const me = ++run, o = orders[i];
     write(i);
-    await wait(700);
+    await wait(600);
     const marks = $$('mark', msg);
-    const out = [...o.rows.map((r) => ['tr', r, 2]), ...o.meta.map((r) => ['div', r, 1])];
     let m = 0;
-    for (const [tag, r, n] of out) {
-      for (let k = 0; k < n && marks[m]; k++) { if (me !== run) return; marks[m++].classList.add('hit'); await wait(220); }
+    for (const [tag, cells, n] of [...o.rows.map((r) => ['tr', r, 2]), ...o.meta.map((r) => ['div', r, 1])]) {
       if (me !== run) return;
-      (tag === 'tr' ? body : meta).append(row(tag, r));
+      const mine = marks.slice(m, m += n);
+      mine.forEach((x) => x.classList.add('hit'));
       await wait(260);
+      if (me !== run) return;
+      print(tag, cells, mine);
+      await wait(620);
     }
   };
   tabs.forEach((b, i) => b.addEventListener('click', () => { tabs.forEach((x) => x.setAttribute('aria-pressed', x === b)); read(i); }));
   write(0);
-  once($('#order'), () => { if (!run) read(0); });
+  once(stage, () => { if (!run) read(0); });
 }
 
 /* ---------- upit ---------- */
@@ -572,3 +643,6 @@ for (const box of $$('.live')) {
     try { await navigator.clipboard.writeText(compose()); sent.textContent = `${t.copied} ${form.dataset.mail}`; } catch { form.elements.message.focus(); form.elements.message.select(); }
   });
 }
+
+/* ---------- adresa s imenom rada otvara taj rad ---------- */
+if (byId[location.hash.slice(1)]) openFull(location.hash.slice(1));
