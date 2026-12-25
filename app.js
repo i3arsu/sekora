@@ -1,4 +1,4 @@
-import { WORD, layout, letterPath } from './letters.js?v=2d4a1cc1';
+import { W, H, LETTERS } from './letters.js?v=8688eb50';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,222 +7,99 @@ const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- riječ kao prozor ---------- */
-const word = $('#word');
-const capText = $('#capText');
-const pauseBtn = $('#pause');
+/* ---------- riječ kao prozor: jedan projekt odjednom ---------- */
+const word = $('#word'), capLink = $('#capLink'), pauseBtn = $('#pause');
+const win = Object.assign(document.createElement('div'), { className: 'win' });
+win.setAttribute('aria-hidden', 'true');
+word.append(win);
 
-const letters = WORD.map((c, i) => {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = 'l';
-  word.append(el);
-  return { c, i, el, f: 1, v: 0, project: null, layer: null };
+// granice stupaca stoje u razmacima između slova, sve u postocima širine riječi
+const cuts = [0, ...LETTERS.slice(1).map((l, i) => (LETTERS[i].x + LETTERS[i].w + l.x) / 2 / W), 1];
+const cols = LETTERS.map((l, i) => {
+  const el = document.createElement('i'), w = cuts[i + 1] - cuts[i];
+  el.style.cssText = `left:${cuts[i] * 100}%;width:${w * 100}%;--i:${i}`;
+  win.append(el);
+  return { el, img: `width:${100 / w}%;left:${(-cuts[i] / w) * 100}%` };
 });
-const ring = Object.assign(document.createElement('i'), { className: 'focus-ring' });
-word.append(ring);
-word.classList.add('live-word');
 
-let W = 0, H = 0, gap = 0, wide = 2.05, rest = 0.84;
-let focus = -1, queue = 0, raf = 0, last = 0;
-let paused = false, hovering = false, visible = true, timer = 0;
+const picture = (p) => Object.assign(new Image(), { alt: '', width: 1800, height: 900, sizes: '(max-width: 760px) 60vw, 100vw', srcset: `${p.small} 900w, ${p.src} 1800w` });
+let now = -1, paused = false, over = false, visible = true, timer = 0;
 
-function sizeLayer(l) {
-  const { layer, project } = l;
-  if (!layer) return;
-  const img = layer.firstChild;
-  const ratio = img.naturalHeight / img.naturalWidth || 1;
-  // slika mora pokriti i najšire i najviše stanje slova
-  const maxW = W * 0.36;
-  const w = Math.max(project.zoom * H, maxW, H / ratio);
-  layer.w = w;
-  layer.style.width = `${w}px`;
-  img.style.setProperty('--pan', `${Math.min(0, H - w * ratio)}px`);
-}
-
-async function show(l, project, instant) {
-  const img = new Image();
-  img.alt = '';
-  img.src = project.src;
-  try { await img.decode(); } catch { return; }
-  const layer = document.createElement('div');
-  layer.className = instant ? 'lay' : 'lay up';
-  layer.append(img);
-  const old = l.layer;
-  l.el.append(layer);
-  l.layer = layer;
-  l.project = project;
-  l.el.setAttribute('aria-label', `${t.open}: ${project.name}`);
-  sizeLayer(l);
-  place(l);
-  if (!instant) {
-    layer.getBoundingClientRect();
-    layer.classList.remove('up');
-    old?.classList.add('out');
+async function show(i) {
+  const p = projects[i], first = now < 0;
+  try { await picture(p).decode(); } catch { return; }
+  now = i;
+  for (const c of cols) {
+    const lay = document.createElement('div'), img = picture(p);
+    lay.className = 'lay up';
+    img.style.cssText = c.img;
+    lay.append(img);
+    c.el.append(lay);
   }
-  if (old) setTimeout(() => old.remove(), instant ? 0 : 800);
-  if (l.i === focus) caption();
-}
-
-function place(l) {
-  if (!l.layer || !l.w) return;
-  const x = clamp(l.w / 2 - l.project.focus * l.layer.w, l.w - l.layer.w, 0);
-  l.layer.style.translate = `${x.toFixed(1)}px 0`;
-}
-
-function paint() {
-  const L = layout(W, gap, letters.map((l) => l.f));
-  letters.forEach((l, i) => {
-    const { x, w } = L[i];
-    l.x = x; l.w = w;
-    l.el.style.width = `${w}px`;
-    l.el.style.transform = `translateX(${x.toFixed(2)}px)`;
-    l.el.style.clipPath = `path(evenodd, "${letterPath(l.c, w, H)}")`;
-    place(l);
-  });
-  const f = letters[focus];
-  if (f) {
-    const max = capText.parentNode.clientWidth - capText.offsetWidth - (innerWidth > 760 ? 130 : 110);
-    capText.style.transform = `translateX(${clamp(f.x, 0, Math.max(0, max)).toFixed(1)}px)`;
-    ring.style.width = `${f.w}px`;
-    ring.style.transform = `translateX(${f.x}px)`;
-  }
-}
-
-function step(now) {
-  const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
-  last = now;
-  let busy = false;
-  for (const l of letters) {
-    const target = focus < 0 ? 1 : l.i === focus ? wide : rest;
-    l.v += ((target - l.f) * 130 - l.v * 17) * dt;
-    l.f = Math.max(0.15, l.f + l.v * dt);
-    if (Math.abs(target - l.f) > 0.002 || Math.abs(l.v) > 0.01) busy = true;
-    else { l.f = target; l.v = 0; }
-  }
-  paint();
-  raf = busy ? requestAnimationFrame(step) : 0;
-}
-
-function wake() {
-  if (calm.matches) {
-    letters.forEach((l) => { l.f = focus < 0 ? 1 : l.i === focus ? wide : rest; });
-    paint();
-  } else if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
-}
-
-function caption() {
-  const p = letters[focus]?.project;
-  if (!p) return;
-  capText.replaceChildren(Object.assign(document.createElement('b'), { textContent: p.name }), Object.assign(document.createElement('span'), { textContent: p.kind }));
-}
-
-function setFocus(i) {
-  if (i === focus) return;
-  focus = i;
-  caption();
-  wake();
-}
-
-// Sljedeći projekt koji trenutno nije ni u jednom slovu; radi s bilo kojim brojem projekata.
-function nextProject() {
-  const shown = new Set(letters.map((l) => l.project?.id));
-  for (let n = 0; n < projects.length; n++) {
-    const p = projects[queue++ % projects.length];
-    if (!shown.has(p.id)) return p;
-  }
-  return projects[queue++ % projects.length];
+  word.getBoundingClientRect();
+  for (const c of cols) c.el.lastChild.classList.remove('up');
+  capLink.href = `#${p.id}`;
+  capLink.replaceChildren(Object.assign(document.createElement('b'), { textContent: p.name }), Object.assign(document.createElement('span'), { textContent: p.kind }));
+  capLink.hidden = false;
+  setTimeout(() => {
+    for (const c of cols) while (c.el.children.length > 1) c.el.firstChild.remove();
+    if (first) word.classList.add('ready');
+    if (!calm.matches) picture(projects[(i + 1) % projects.length]).decode().catch(() => {});
+  }, calm.matches ? 0 : 1300);
 }
 
 function tick() {
   clearTimeout(timer);
-  if (paused || hovering || !visible || document.hidden || calm.matches) return;
-  timer = setTimeout(() => {
-    const i = (focus + 1) % letters.length;
-    setFocus(i);
-    show(letters[i], nextProject());
-    tick();
-  }, 2900);
+  word.classList.toggle('still', paused || !visible);
+  if (paused || over || !visible || document.hidden || calm.matches) return;
+  timer = setTimeout(async () => { await show((now + 1) % projects.length); tick(); }, 4600);
 }
 
-function measure() {
-  const r = word.getBoundingClientRect();
-  if (r.width === W && r.height === H) return;
-  W = r.width; H = r.height;
-  gap = Math.max(4, W * 0.0095);
-  // na uskom ekranu slova se manje razvlače da riječ ostane čitljiva
-  [wide, rest] = W < 600 ? [1.6, 0.9] : [2.05, 0.84];
-  letters.forEach((l) => { sizeLayer(l); });
-  paint();
-}
-
-const letterAt = (clientX) => {
-  const x = clientX - word.getBoundingClientRect().left;
-  return letters.find((l) => x < l.x + l.w + gap / 2) ?? letters.at(-1);
-};
-
-word.addEventListener('pointermove', (e) => {
-  if (e.pointerType === 'touch') return;
-  hovering = true;
-  clearTimeout(timer);
-  setFocus(letterAt(e.clientX).i);
-});
-word.addEventListener('pointerleave', () => { hovering = false; tick(); });
-word.addEventListener('focusin', (e) => {
-  const l = letters.find((x) => x.el === e.target);
-  if (l && e.target.matches(':focus-visible')) { hovering = true; clearTimeout(timer); setFocus(l.i); }
-});
-word.addEventListener('focusout', () => { hovering = false; tick(); });
-word.addEventListener('click', (e) => {
-  const l = e.detail ? letterAt(e.clientX) : letters.find((x) => x.el === e.target);
-  if (l?.project) go(l.project.id, l);
+win.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { over = true; tick(); } });
+win.addEventListener('pointerleave', () => { over = false; tick(); });
+win.addEventListener('click', (e) => {
+  if (now < 0) return;
+  const r = word.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  go(projects[now].id, clamp(cuts.findIndex((c) => x < c) - 1, 0, LETTERS.length - 1));
 });
 
 function setPaused(v) {
   paused = v;
-  word.classList.toggle('paused', v);
   pauseBtn.textContent = v ? t.play : t.pause;
   tick();
 }
 pauseBtn.addEventListener('click', () => setPaused(!paused));
 pauseBtn.hidden = calm.matches;
-calm.addEventListener('change', () => { pauseBtn.hidden = calm.matches; wake(); tick(); });
+calm.addEventListener('change', () => { pauseBtn.hidden = calm.matches; tick(); });
 document.addEventListener('visibilitychange', tick);
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting;
-  word.classList.toggle('paused', !visible || paused);
-  tick();
-}).observe(word);
-new ResizeObserver(measure).observe(word);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; tick(); }).observe(word);
 
 /* ---------- prolaz kroz slovo do projekta ---------- */
-const PIVOT = { S: [0.5, 0.5], E: [0.18, 0.5], K: [0.18, 0.5], O: [0.16, 0.5], R: [0.18, 0.5], A: [0.5, 0.67] };
+// točka usred poteza svakog slova: S, E, K, O, R, A
+const PIVOT = [[0.5, 0.5], [0.19, 0.5], [0.165, 0.5], [0.155, 0.5], [0.17, 0.5], [0.5, 0.69]];
 let travelling = false;
 
-function go(id, l) {
+function go(id, i) {
   if (travelling) return;
   if (calm.matches) return openWork(id);
   travelling = true;
-  const NS = 'http://www.w3.org/2000/svg';
+  const NS = 'http://www.w3.org/2000/svg', l = LETTERS[i];
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'portal');
   const path = document.createElementNS(NS, 'path');
   path.setAttribute('fill', byId[id].color);
-  path.setAttribute('fill-rule', 'evenodd');
-  path.setAttribute('d', letterPath(l.c, l.w, H));
+  path.setAttribute('d', l.d);
   svg.append(path);
   document.body.append(svg);
-  const r = word.getBoundingClientRect();
-  const [px, py] = [PIVOT[l.c][0] * l.w, PIVOT[l.c][1] * H];
-  const from = [r.left + l.x + px, r.top + py];
-  const to = [innerWidth / 2, innerHeight / 2];
+  const r = word.getBoundingClientRect(), k0 = r.width / W;
+  const px = l.x + PIVOT[i][0] * l.w, py = PIVOT[i][1] * H;
+  const from = [r.left + px * k0, r.top + py * k0], to = [innerWidth / 2, innerHeight / 2];
   // najtanji potez oko središta mora prekriti cijeli ekran
-  const thin = Math.min(l.w * 0.12, H * 0.08);
-  const max = Math.hypot(innerWidth, innerHeight) / 2 / thin;
+  const grow = Math.hypot(innerWidth, innerHeight) / 2 / 80 / k0;
   const D = 720, t0 = performance.now();
-  const frame = (now) => {
-    const p = clamp((now - t0) / D, 0, 1);
-    const k = Math.exp(Math.log(max) * p * p * (1.6 - 0.6 * p));
+  const frame = (at) => {
+    const p = clamp((at - t0) / D, 0, 1);
+    const k = k0 * Math.exp(Math.log(grow) * p * p * (1.6 - 0.6 * p));
     const m = 1 - (1 - p) ** 2;
     const x = from[0] + (to[0] - from[0]) * m, y = from[1] + (to[1] - from[1]) * m;
     path.setAttribute('transform', `translate(${x - px * k} ${y - py * k}) scale(${k})`);
@@ -234,13 +111,7 @@ function go(id, l) {
   requestAnimationFrame(frame);
 }
 
-/* ---------- pokretanje ---------- */
-measure();
-if (!calm.matches) letters.forEach((l, i) => { l.f = i ? 0.18 : 7; });
-paint();
-letters.forEach((l) => show(l, nextProject(), true));
-setPaused(false);
-if (calm.matches) { focus = -1; } else { focus = -1; wake(); setTimeout(() => { if (focus < 0) setFocus(2); tick(); }, 1300); }
+show(0).then(() => setPaused(false));
 
 /* ---------- zaglavlje poprima boju onoga što je ispod njega ---------- */
 {
@@ -313,7 +184,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href^="#"]');
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const id = a.hash.slice(1);
-  if (byId[id]) { e.preventDefault(); openWork(id, a); return; }
+  if (byId[id]) { e.preventDefault(); openWork(id, $('picture', a) ?? a); return; }
   if (a.dataset.need) $$('#form [name=type]')[a.dataset.need].checked = true;
   if (shown) {
     e.preventDefault();
@@ -350,22 +221,33 @@ const once = (el, fn, threshold = 0.45) => {
   io.observe(el);
 };
 
-/* ---------- web: stranica pod prstom se širi ---------- */
+/* ---------- web: karusel ---------- */
 {
-  const strips = $$('.strip'), slim = matchMedia('(max-width: 760px)');
-  let touched = false;
-  const widen = (s) => strips.forEach((x) => x.classList.toggle('on', x === s));
-  for (const s of strips) {
-    s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { touched = true; widen(s); } });
-    s.addEventListener('focus', () => { if (s.matches(':focus-visible')) { touched = true; widen(s); } });
-    // na mobitelu prvi dodir rastvori stranicu, drugi je otvori preko cijelog ekrana
-    s.addEventListener('click', (e) => {
-      touched = true;
-      if (slim.matches && e.detail && !s.classList.contains('on')) { e.preventDefault(); widen(s); }
-    });
-  }
-  // jednom prođe kroz sve da se vidi da se šire
-  once($('#strips'), () => { if (!calm.matches) [1, 2, 3, 0].forEach((n, i) => setTimeout(() => { if (!touched) widen(strips[n]); }, 500 + i * 620)); }, 0.5);
+  const rail = $('#rail'), slides = $$('.slide', rail), count = $('#carNow'), last = slides.length - 1;
+  let at = 0, queued = false;
+  // prva stranica stoji uz lijevi rub, zadnja uz desni, ostale u sredini
+  const stops = () => {
+    const max = rail.scrollWidth - rail.clientWidth;
+    return slides.map((s, i) => (i === 0 ? 0 : i === last ? max : clamp(s.offsetLeft + s.offsetWidth / 2 - rail.clientWidth / 2, 0, max)));
+  };
+  const read = () => {
+    queued = false;
+    const x = rail.scrollLeft, d = stops().map((v) => Math.abs(v - x)), i = d.indexOf(Math.min(...d));
+    if (i === at) return;
+    at = i;
+    slides.forEach((s, n) => s.classList.toggle('on', n === i));
+    count.textContent = i + 1;
+    document.documentElement.style.setProperty('--web', slides[i].dataset.color);
+  };
+  const to = (i) => rail.scrollTo({ left: stops()[(i + slides.length) % slides.length], behavior: calm.matches ? 'instant' : 'smooth' });
+  rail.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(read); } }, { passive: true });
+  $('#prev').addEventListener('click', () => to(at - 1));
+  $('#next').addEventListener('click', () => to(at + 1));
+  // stranica koja samo viri s ruba na klik prvo dođe naprijed
+  slides.forEach((s, i) => {
+    $('a', s).addEventListener('click', (e) => { if (e.detail && i !== at) { e.preventDefault(); to(i); } });
+    $('a', s).addEventListener('focus', () => { if ($('a', s).matches(':focus-visible')) to(i); });
+  });
 }
 
 /* ---------- vještine i gdje su korištene ---------- */
@@ -402,49 +284,6 @@ const once = (el, fn, threshold = 0.45) => {
   pick(first);
   put(first);
   narrow.addEventListener('change', () => put(now));
-}
-
-/* ---------- riječ na kraju: slova se šire pod pokazivačem ---------- */
-{
-  const box = $('#endWord'), svg = $('svg', box), paths = $$('path', svg);
-  const f = WORD.map(() => 1), v = WORD.map(() => 0);
-  let w = 0, h = 0, hot = -1, id = 0, then = 0, L = [];
-  const draw = () => {
-    L = layout(w, Math.max(4, w * 0.0095), f);
-    L.forEach((l, i) => {
-      paths[i].setAttribute('transform', `translate(${l.x.toFixed(2)} 0)`);
-      paths[i].setAttribute('d', letterPath(WORD[i], l.w, h));
-    });
-  };
-  const run = (at) => {
-    const dt = Math.min(0.032, (at - then) / 1000 || 0.016);
-    then = at;
-    let busy = false;
-    f.forEach((x, i) => {
-      const to = hot < 0 ? 1 : i === hot ? 1.9 : 0.86;
-      v[i] += ((to - x) * 130 - v[i] * 15) * dt;
-      f[i] = Math.max(0.2, x + v[i] * dt);
-      if (Math.abs(to - f[i]) > 0.002 || Math.abs(v[i]) > 0.01) busy = true;
-    });
-    draw();
-    id = busy ? requestAnimationFrame(run) : 0;
-  };
-  const heat = (i) => {
-    if (i === hot || calm.matches) return;
-    hot = i;
-    if (!id) { then = performance.now(); id = requestAnimationFrame(run); }
-  };
-  box.addEventListener('pointermove', (e) => {
-    const x = e.clientX - box.getBoundingClientRect().left;
-    heat(L.findIndex((l) => x < l.x + l.w + 6));
-  });
-  box.addEventListener('pointerleave', () => heat(-1));
-  new ResizeObserver(([e]) => {
-    w = e.contentRect.width;
-    h = e.contentRect.height;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    draw();
-  }).observe(box);
 }
 
 /* ---------- živi prikaz stranica ---------- */

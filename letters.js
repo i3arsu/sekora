@@ -1,68 +1,13 @@
-// Slova SEKORA nacrtana kao funkcije širine i visine. Potez ostaje iste debljine
-// dok se slovo širi, pa svako slovo može postati veći ili manji prozor.
-const n = (v) => +v.toFixed(2);
+// Slova SEKORA iz fonta Cooper Hewitt Heavy (SIL Open Font License), razmaci su
+// ručno stisnuti. Koordinate su u prostoru cijele riječi: širina 4622, visina 1036.
+export const W = 4622, H = 1036;
+export const LETTERS = [
+  { c: 'S', x: 0, w: 744, d: 'M335 617C469 635 496 669 496 727L496 732C496 781 462 826 378 826L365 826C282 826 244 782 244 672L0 672L0 683C0 935 128 1036 372 1036C617 1036 744 922 744 726L744 712C744 515 627 446 409 417C274 399 254 368 254 306L254 301C254 250 288 210 359 210L372 210C462 210 494 264 494 377L737 377L737 350C737 108 624 0 372 0C131 0 6 122 6 308L6 322C6 518 117 587 335 617Z' },
+  { c: 'E', x: 802, w: 628, d: 'M802 18L802 1018L1430 1018L1430 808L1045 808L1045 613L1366 613L1366 403L1045 403L1045 228L1430 228L1430 18Z' },
+  { c: 'K', x: 1488, w: 744, d: 'M1731 18L1488 18L1488 1018L1731 1018L1731 736L1799 637L1962 1018L2231 1018L1957 412L2231 18L1936 18L1731 362Z' },
+  { c: 'O', x: 2247, w: 787, d: 'M2641 1036C2910 1036 3035 890 3035 544L3035 492C3035 146 2910 0 2641 0C2372 0 2247 146 2247 492L2247 544C2247 890 2372 1036 2641 1036ZM2635 826C2519 826 2495 717 2495 544L2495 492C2495 319 2519 210 2635 210L2647 210C2763 210 2787 319 2787 492L2787 544C2787 717 2763 826 2647 826Z' },
+  { c: 'R', x: 3093, w: 705, d: 'M3336 674L3404 674L3535 1018L3798 1018L3644 641C3732 601 3798 522 3798 359L3798 333C3798 56 3607 18 3437 18L3093 18L3093 1018L3336 1018ZM3336 464L3336 228L3448 228C3495 228 3552 246 3552 341L3552 351C3552 446 3495 464 3448 464Z' },
+  { c: 'A', x: 3812, w: 810, d: 'M4050 18L3812 1018L4073 1018L4113 815L4321 815L4362 1018L4622 1018L4383 18ZM4217 300L4278 605L4155 605Z' },
+];
 
-const metrics = (w, h) => {
-  const s = Math.min(w * 0.365, h * 0.4); // okomiti potez
-  const b = h * 0.235; // vodoravni potez
-  return { s, b, g: (h - 3 * b) / 2 };
-};
-
-const draw = {
-  S(w, h) {
-    const { s, b, g } = metrics(w, h);
-    const rx = Math.min(w * 0.42, h * 0.26), ry = Math.min((2 * b + g) / 2, h * 0.27);
-    const ix = Math.min(s * 0.35, g * 0.5), iy = g / 2;
-    return `M${n(rx)} 0H${n(w - rx)}A${n(rx)} ${n(ry)} 0 0 1 ${n(w)} ${n(ry)}V${n(b + g * 0.75)}H${n(w - s)}V${n(b + iy)}A${n(ix)} ${n(iy)} 0 0 0 ${n(w - s - ix)} ${n(b)}H${n(s + ix)}A${n(ix)} ${n(iy)} 0 0 0 ${n(s)} ${n(b + iy)}A${n(ix)} ${n(iy)} 0 0 0 ${n(s + ix)} ${n(b + g)}H${n(w - rx)}A${n(rx)} ${n(ry)} 0 0 1 ${n(w)} ${n(b + g + ry)}V${n(h - ry)}A${n(rx)} ${n(ry)} 0 0 1 ${n(w - rx)} ${n(h)}H${n(rx)}A${n(rx)} ${n(ry)} 0 0 1 0 ${n(h - ry)}V${n(h - b - g * 0.75)}H${n(s)}V${n(h - b - iy)}A${n(ix)} ${n(iy)} 0 0 0 ${n(s + ix)} ${n(h - b)}H${n(w - s - ix)}A${n(ix)} ${n(iy)} 0 0 0 ${n(w - s)} ${n(h - b - iy)}A${n(ix)} ${n(iy)} 0 0 0 ${n(w - s - ix)} ${n(2 * b + g)}H${n(rx)}A${n(rx)} ${n(ry)} 0 0 1 0 ${n(2 * b + g - ry)}V${n(ry)}A${n(rx)} ${n(ry)} 0 0 1 ${n(rx)} 0Z`;
-  },
-  E(w, h) {
-    const { s, b, g } = metrics(w, h);
-    return `M0 0H${n(w)}V${n(b)}H${n(s)}V${n(b + g)}H${n(w * 0.93)}V${n(2 * b + g)}H${n(s)}V${n(h - b)}H${n(w)}V${n(h)}H0Z`;
-  },
-  K(w, h) {
-    const { s } = metrics(w, h);
-    const t = Math.min(s * 1.18, w * 0.42); // vodoravna debljina kraka
-    const jx = s + t * 0.62, m = (w - jx) / (h / 2), tx = w - t * 1.02;
-    const y = Math.min(h * 0.42, Math.max(0, (tx - s) / m));
-    return `M0 0H${n(s)}V${n(y)}L${n(tx)} 0H${n(w)}L${n(jx)} ${n(h / 2)}L${n(w)} ${n(h)}H${n(tx)}L${n(s)} ${n(h - y)}V${n(h)}H0Z`;
-  },
-  O(w, h) {
-    const { s, b } = metrics(w, h);
-    const rx = Math.min(w / 2, h * 0.36), ry = h * 0.3;
-    const cw = w - 2 * s, cr = Math.min(cw / 2, h * 0.12), cy = Math.min(h * 0.12, cr * 1.4);
-    return `M${n(rx)} 0H${n(w - rx)}A${n(rx)} ${n(ry)} 0 0 1 ${n(w)} ${n(ry)}V${n(h - ry)}A${n(rx)} ${n(ry)} 0 0 1 ${n(w - rx)} ${n(h)}H${n(rx)}A${n(rx)} ${n(ry)} 0 0 1 0 ${n(h - ry)}V${n(ry)}A${n(rx)} ${n(ry)} 0 0 1 ${n(rx)} 0ZM${n(s + cr)} ${n(b)}A${n(cr)} ${n(cy)} 0 0 0 ${n(s)} ${n(b + cy)}V${n(h - b - cy)}A${n(cr)} ${n(cy)} 0 0 0 ${n(s + cr)} ${n(h - b)}H${n(w - s - cr)}A${n(cr)} ${n(cy)} 0 0 0 ${n(w - s)} ${n(h - b - cy)}V${n(b + cy)}A${n(cr)} ${n(cy)} 0 0 0 ${n(w - s - cr)} ${n(b)}Z`;
-  },
-  R(w, h) {
-    const { s, b } = metrics(w, h);
-    const rx = Math.min(w * 0.44, h * 0.28), ry = h * 0.24;
-    const y1 = h * 0.565, k = Math.min(w * 0.13, h * 0.07); // zarez u struku
-    const c1 = b, c2 = h * 0.385, cx = Math.min((w - 2 * s) / 2, (c2 - c1) / 2), leg = h * 0.62;
-    return `M0 0H${n(w - rx)}A${n(rx)} ${n(ry)} 0 0 1 ${n(w)} ${n(ry)}V${n(y1 - k * 1.7)}A${n(k * 1.5)} ${n(k * 1.7)} 0 0 1 ${n(w - k * 1.5)} ${n(y1)}A${n(k * 1.5)} ${n(k * 1.7)} 0 0 1 ${n(w)} ${n(y1 + k * 1.7)}V${n(h)}H${n(w - s)}V${n(leg)}H${n(s)}V${n(h)}H0ZM${n(s)} ${n(c1)}V${n(c2)}H${n(w - s - cx)}A${n(cx)} ${n((c2 - c1) / 2)} 0 0 0 ${n(w - s - cx)} ${n(c1)}Z`;
-  },
-  A(w, h) {
-    const { s, b } = metrics(w, h);
-    const top = Math.min(w * 0.235, h * 0.2), q = (y) => top * (1 - y / h); // kosi vanjski rub
-    const c1 = b, c2 = h * 0.56, leg = h * 0.775;
-    const l = (y) => s + q(y) * 0.86, mid = w / 2;
-    const ap = Math.max(1, (w - 2 * l(c1)) / 2);
-    return `M${n(top)} 0H${n(w - top)}L${n(w)} ${n(h)}H${n(w - s)}L${n(w - l(leg) + s * 0.06)} ${n(leg)}H${n(l(leg) - s * 0.06)}L${n(s)} ${n(h)}H0ZM${n(mid - ap)} ${n(c1)}L${n(Math.min(mid - 1, l(c2) - s * 0.02))} ${n(c2)}H${n(Math.max(mid + 1, w - l(c2) + s * 0.02))}L${n(mid + ap)} ${n(c1)}Z`;
-  },
-};
-
-export const WORD = [...'SEKORA'];
-export const BASE = { S: 0.98, E: 0.86, K: 1.04, O: 1.04, R: 1.0, A: 1.1 };
-export const letterPath = (c, w, h) => draw[c](w, h);
-
-// Raspored slova na zadanu ukupnu širinu; `focus` povećava pojedina slova.
-export function layout(W, gap, focus = [1, 1, 1, 1, 1, 1]) {
-  const f = WORD.map((c, i) => BASE[c] * focus[i]);
-  const unit = (W - gap * (WORD.length - 1)) / f.reduce((a, b) => a + b, 0);
-  let x = 0;
-  return f.map((v) => { const w = v * unit, r = { x, w }; x += w + gap; return r; });
-}
-
-// Statični logotip (navigacija, favicon, prikaz bez JavaScripta).
-export function wordSvg(W, H, gap, attrs = '') {
-  const L = layout(W, gap);
-  return `<svg viewBox="0 0 ${W} ${H}" ${attrs}>${L.map((l, i) => `<path transform="translate(${n(l.x)} 0)" fill-rule="evenodd" d="${letterPath(WORD[i], l.w, H)}"/>`).join('')}</svg>`;
-}
+export const wordSvg = (attrs = '') => `<svg viewBox="0 0 ${W} ${H}" ${attrs}><path d="${LETTERS.map((l) => l.d).join('')}"/></svg>`;
