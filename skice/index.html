@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sekora, skice za radove</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: Figtree; src: url(../fonts/figtree-latin.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Figtree; src: url(../fonts/figtree-latin-ext.woff2) format("woff2"); font-weight: 300 900; font-display: swap; unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+1E00-1E9F, U+20A0-20AB; }
+:root { --edge: max(clamp(20px, 3.4vw, 64px), calc((100vw - 1960px) / 2)); --ease: cubic-bezier(.2, .8, .2, 1); color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; padding-bottom: 110px; background: #fff; color: #000; font: 400 18px/1.5 Figtree, system-ui, sans-serif; overflow-x: clip; }
+h2, h3, p, figure, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+::selection { background: #000; color: #fff; }
+[hidden] { display: none !important; }
+
+.logo { display: block; padding: 22px var(--edge); }
+.logo img { width: 118px; height: 30px; }
+h2 { font-weight: 800; font-size: clamp(38px, 4.6vw, 72px); line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; padding: clamp(24px, 3vw, 44px) var(--edge) clamp(28px, 3vw, 44px); }
+h2.lead { font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -.02em; line-height: 1.15; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 6px; background: #000; color: #fff; font-weight: 700; text-decoration: none; }
+.also { font-size: 16px; }
+.also b { font-weight: 700; }
+
+/* medij rada: prava snimka ili isječak pravog demoa na boji projekta */
+.md { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 10px; background: var(--c); }
+.md > img, .md picture, .md picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.md.left > img { object-position: 0 50%; }
+.md .ph { position: absolute; left: 50%; top: 9%; width: min(82%, 350px); height: auto; transform: translateX(-50%); }
+.md.fitw picture img { object-fit: contain; object-position: 50% 50%; }
+.md .p3 { position: absolute; inset: 10% 6% auto; display: flex; gap: 4%; align-items: flex-start; }
+.md .p3 img { width: 30.6%; height: auto; border-radius: 9%/4.2%; border: 3px solid #000; }
+.md .p3 img:nth-child(2) { margin-top: 9%; }
+.md .say { position: absolute; inset: 0; display: flex; align-items: center; padding: 8%; font-weight: 800; font-size: clamp(20px, var(--say, 2vw), 40px); line-height: 1.24; letter-spacing: -.02em; }
+.md .say span { display: block; }
+.md .slip { display: none; flex: 0 0 38%; background: #fff; border-radius: 6px; padding: 18px 22px; font-size: 17px; letter-spacing: 0; line-height: 1.3; }
+.md .slip i { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-style: normal; font-weight: 700; }
+.md .slip i + i { border-top: 2px solid #000; }
+.one .slip, .reel .slip, dialog .slip { display: block !important; }
+.wall .slip { display: none !important; }
+.wall picture img { object-position: 0 0; }
+.one .say, .reel .say, dialog .say { flex-direction: column; justify-content: center; gap: 22px; align-items: stretch; }
+.one .say .slip, .reel .say .slip, dialog .say .slip { flex: none; }
+@media (min-width: 900px) {
+  .one .say, .reel .say, dialog .say { flex-direction: row; align-items: center; justify-content: space-between; gap: 7%; padding: 6%; }
+  .one .say .slip, .reel .say .slip, dialog .say .slip { flex: 0 0 36%; }
+}
+.md mark { background: #000; color: var(--c); border-radius: 4px; padding: 0 .16em; }
+.w { display: block; width: 100%; }
+.w .cp { display: block; padding-top: 10px; line-height: 1.3; font-size: 16px; }
+.w .cp b { display: block; font-weight: 800; font-size: 20px; letter-spacing: -.015em; }
+@media (hover: hover) { .w:hover .cp b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; } }
+
+/* 1 */
+.ch { padding: 0 0 clamp(64px, 8vw, 128px); }
+.ch-t { padding: 0 var(--edge); }
+.ch-t h3 { font-weight: 800; font-size: clamp(46px, 4.2vw, 76px); line-height: 1; letter-spacing: -.035em; }
+.ch-t p { margin: 14px 0 20px; max-width: 34ch; }
+.strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--edge); padding: 26px var(--edge) 6px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.strip > * { flex: 0 0 78%; scroll-snap-align: start; }
+.strip .md { aspect-ratio: 4/4.6; }
+.one { padding: 26px var(--edge) 6px; }
+.one .md { aspect-ratio: 4/3; --say: 6.4vw; }
+.one [data-open=ai] .md { aspect-ratio: 4/4.4; }
+.ch .also { padding: 14px var(--edge) 0; }
+@media (min-width: 900px) {
+  .ch { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .ch-t { position: sticky; top: 40px; align-self: start; }
+  .strip, .one { padding: 0 var(--edge) 0 0; }
+  .strip { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 24px; overflow: visible; }
+  .strip .md { aspect-ratio: 16/10; }
+  .strip.tall .md { aspect-ratio: 1/1.02; }
+  .one .md, .one [data-open=ai] .md { aspect-ratio: 2.6; --say: 2.3vw; }
+  .ch .also { grid-column: 2; padding-left: 0; padding-top: 22px; }
+}
+
+/* 2 */
+.wall { display: grid; gap: 14px; padding: 0 var(--edge); grid-template-columns: repeat(4, 1fr); grid-auto-rows: 21vw; grid-auto-flow: dense; }
+.wall .w { display: flex; flex-direction: column; height: 100%; }
+.wall .md { flex: 1; min-height: 0; }
+.wall .cp { font-size: 0; padding-top: 6px; }
+.wall .cp b { font-size: 16px; }
+.wall > * { grid-column: span 2; grid-row: span 3; }
+.wall .z-goathell, .wall .z-vodic, .wall .z-intranet, .wall .z-ai { grid-column: span 4; }
+.wall .z-goathell, .wall .z-fitfolio { grid-row: span 4; }
+.wall .z-naglasci, .wall .z-infernal, .wall .z-sisy { grid-row: span 4; }
+.wall .md { --say: 6vw; }
+@media (min-width: 900px) {
+  .wall { grid-template-columns: repeat(12, 1fr); grid-auto-rows: 7.2vw; gap: 20px; }
+  .wall .cp b { font-size: 18px; }
+  .wall .z-goathell { grid-area: 1/1/5/8; } .wall .z-infernal { grid-area: 1/8/4/13; }
+  .wall .z-fitfolio { grid-area: 4/8/8/11; } .wall .z-naglasci { grid-area: 4/11/8/13; }
+  .wall .z-sisy { grid-area: 5/1/8/5; } .wall .z-ai { grid-area: 5/5/8/8; --x: 0; }
+  .wall .z-intranet { grid-area: 8/1/11/8; } .wall .z-vodic { grid-area: 8/8/11/13; }
+  .wall .md { --say: 1.75vw; }
+}
+.below { padding: 28px var(--edge) 0; }
+
+/* 3 */
+.vit { background: var(--c, #f5b014); transition: background-color .5s var(--ease); padding-bottom: 34px; }
+.vit-h { display: flex; justify-content: space-between; align-items: end; padding-right: var(--edge); }
+.vit-n { display: flex; gap: 8px; padding-bottom: clamp(30px, 3.2vw, 48px); }
+.vit-n button { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 6px; background: #000; color: #fff; }
+.vit-n button[disabled] { opacity: .3; cursor: default; }
+.reel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.reel::-webkit-scrollbar { display: none; }
+.reel > * { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 var(--edge); }
+.reel .md { aspect-ratio: 4/4.3; background: color-mix(in srgb, var(--c), #000 8%); --say: 6.4vw; }
+.reel .cp { min-height: 118px; padding-top: 16px; font-size: 17px; }
+.reel .cp b { font-size: clamp(30px, 3.6vw, 56px); line-height: 1.05; letter-spacing: -.035em; padding-bottom: 6px; }
+.idx { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 8px var(--edge) 0; font-weight: 600; font-size: 16px; }
+.idx button { min-height: 44px; }
+.idx [aria-current=true] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .22em; }
+@media (min-width: 900px) {
+  .reel .w { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr); gap: 40px; align-items: end; }
+  .reel .cp { order: -1; }
+  .reel .md { aspect-ratio: 16/8.6; --say: 3vw; }
+}
+
+/* 4 */
+.names { padding: 0 var(--edge); }
+.names .r { display: flex; justify-content: space-between; white-space: nowrap; }
+.names button { flex: none; font-weight: 800; letter-spacing: -.045em; line-height: .98; padding: .02em 0 .05em; }
+.names button.on { color: transparent; background: var(--art) 50% 40%/cover; -webkit-background-clip: text; background-clip: text; }
+.say4 { position: sticky; top: 0; z-index: 2; padding: 12px var(--edge) 14px; background: #fff; font-weight: 600; min-height: 52px; }
+
+/* otvoreni rad */
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--c); color: #000; overflow-y: auto; }
+.o { padding: 18px var(--edge) 40px; }
+.o-top { position: sticky; top: 12px; z-index: 3; display: flex; justify-content: space-between; }
+.o h3 { font-weight: 800; font-size: clamp(36px, 5.4vw, 88px); line-height: 1; letter-spacing: -.035em; margin: 26px 0 16px; text-wrap: balance; }
+.o .t { max-width: 56ch; margin-bottom: 26px; }
+.o .t + p { margin: 0 0 24px; font-weight: 600; }
+.o iframe { display: block; width: 100%; height: min(74dvh, 900px); border: 0; border-radius: 10px; background: #000; }
+.o .md { aspect-ratio: 4/4.4; --say: 6.4vw; background: color-mix(in srgb, var(--c), #000 7%); }
+.o .btn.l { background: #fff; color: #000; }
+@media (min-width: 900px) { .o .md { aspect-ratio: 2.3; --say: 3.4vw; } }
+
+.sw { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 10px 10px max(10px, env(safe-area-inset-bottom)); background: #000; color: #fff; }
+.sw button { min-height: 48px; padding: 0 clamp(10px, 3.4vw, 22px); border-radius: 6px; font-weight: 700; font-size: 16px; white-space: nowrap; }
+.sw [aria-pressed=true] { background: #fff; color: #000; }
+.sw :focus-visible { outline-color: #fff; outline-offset: -3px; }
+::view-transition-group(rad) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+</style>
+</head>
+<body>
+<a class="logo" href="../" aria-label="Sekora, natrag na stranicu"><img src="../logo.svg" alt=""></a>
+<main id="v"></main>
+<dialog id="d" aria-labelledby="dn"></dialog>
+<nav class="sw" aria-label="Skice"></nav>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const web = (f) => `<picture><source media="(max-width: 899px)" srcset="../img/${f}-mobitel.webp"><img src="../img/${f}.webp" alt=""></picture>`;
+const W = {
+  goathell: { n: 'GoatHell Metal Fest', s: 'GoatHell', k: 'Stranica festivala u Puli', c: '#f5b014', m: web('goathell'), live: 'https://goathell.eu/', t: 'Festival ekstremnog metala u Puli. Staru WordPress stranicu preselio sam na brzu statičnu: ulaznice i odbrojavanje na prvom ekranu, zatim izvođači, prijevoz i pravila.' },
+  infernal: { n: 'Infernal Tenebra', s: 'Infernal Tenebra', k: 'Stranica metal benda iz Pule', c: '#cbc2ea', m: web('infernal'), live: 'https://www.infernaltenebra.com/', t: 'Death/thrash metal bend iz Pule. Vijesti, koncerti, glazba, fotografije i trgovina na jednom mjestu.' },
+  sisy: { n: 'SISY 2026', s: 'SISY 2026', k: 'Stranica IEEE simpozija u Puli', c: '#8fd3e8', m: web('sisy'), live: 'https://i3arsu.github.io/sisy2026/', t: 'Stranica 24. IEEE simpozija o inteligentnim sustavima i informatici u Puli: program, prijava radova i sve o gradu za goste.' },
+  naglasci: { n: 'Hrvatski naglasci na mreži', s: 'Naglasci', k: 'Sveučilišna stranica s kvizovima', c: '#7fdccb', cls: 'fitw', m: '<picture><source media="(max-width: 899px)" srcset="img/tones1.webp"><img src="img/tones2.webp" alt=""></picture>', t: 'Sveučilišna stranica za učenje hrvatskih naglasaka. Preradio sam je iznova i dodao uređivač kojim administratori sami slažu kvizove.' },
+  fitfolio: { n: 'FitFolio', s: 'FitFolio', k: 'Aplikacija za osobne trenere', c: '#a99df5', m: '<img class="ph" src="img/gym.webp" alt="">', t: 'Trener piše plan, klijent u teretani bilježi što je odradio, a trener to odmah vidi. Programi, trening uživo, prehrana, check-in i chat u jednoj aplikaciji za iPhone, Android i web.' },
+  vodic: { n: 'Studentski vodič', s: 'Vodič', k: 'Mobilni vodič kroz Pulu', c: '#ff9ac8', m: '<span class="p3"><img src="../img/vodic-pocetna.webp" alt=""><img src="../img/vodic-karta.webp" alt=""><img src="../img/vodic-zgrade.webp" alt=""></span>', t: 'Dvojezični mobilni vodič za studente u Puli: hrana, fakulteti, službe, karta i život u gradu. Otvara se u pregledniku, bez instalacije.' },
+  intranet: { n: 'Intranet Sveučilišta', s: 'Intranet', k: 'Pet aplikacija, jedna prijava', c: '#8db4ff', cls: 'left', m: '<img src="img/doors.webp" alt="">', t: 'Platforma od pet web aplikacija s jednom prijavom, na vlastitom poslužitelju i s automatiziranim izdanjima. Glavni sam developer i pomažem korisnicima.' },
+  ai: { n: 'AI koji čita narudžbe', s: 'AI narudžbe', k: 'Poruka kupca postaje uredna narudžba', c: '#ff7f52', m: '<span class="say"><span>Bok, trebam <mark>3 vreće</mark> <mark>cementa</mark> i <mark>2 kante</mark> <mark>bijele boje</mark>, dostava u petak.</span><span class="slip"><i><b>Cement</b> 3 vreće</i><i><b>Bijela boja</b> 2 kante</i><i><b>Dostava</b> petak</i></span></span>', t: 'Na Sveučilištu treniram i ocjenjujem otvorene jezične modele koji rade na vlastitom računalu. Primjena: čitanje narudžbi iz poruka i turističke preporuke.' },
+};
+const ids = ['goathell', 'fitfolio', 'infernal', 'naglasci', 'sisy', 'vodic', 'intranet', 'ai'];
+const media = (id) => `<span class="md ${W[id].cls || ''}" style="--c:${W[id].c}">${W[id].m}</span>`;
+const work = (id, tag = 'n') => `<button type="button" class="w" data-open="${id}">${media(id)}<span class="cp"><b>${W[id][tag]}</b>${W[id].k}</span></button>`;
+const also = '<b>Još:</b> Webshop Sveučilišta (prototip), SCPU Connect (prototip), Python ili Rust u oblaku (diplomski)';
+const art = { goathell: 'goathell', infernal: 'infernal', sisy: 'sisy', naglasci: 'naglasci', fitfolio: 'fitfolio', vodic: 'vodic', intranet: 'intranet', ai: 'ai' };
+
+const chapters = [
+  ['Web stranica', 'Nova stranica ili selidba sa stare koja je spora ili zapuštena.', 'Trebam web stranicu', ['goathell', 'infernal', 'sisy', 'naglasci'], 'strip', 'Webshop Sveučilišta, prototip trgovine za više fakulteta'],
+  ['Aplikacija', 'Jedna aplikacija za iPhone, Android i web.', 'Trebam aplikaciju', ['fitfolio', 'vodic'], 'strip tall', 'SCPU Connect, prototip platforme za studente i poslodavce'],
+  ['Interni sustav', 'Rezervacije, evidencije, dokumenti i jedna prijava za sve.', 'Trebam interni sustav', ['intranet'], 'one', ''],
+  ['AI u poslu', 'Poruka kupca pretvorena u urednu narudžbu, preporuke gostima, odgovori iz vlastitih dokumenata.', 'Trebam pomoć s AI-jem', ['ai'], 'one', 'tri objavljena znanstvena rada o primjeni jezičnih modela'],
+];
+
+const views = {
+  1: ['Po potrebi', () => `<h2 class="lead">Što mogu napraviti za tebe</h2>${chapters.map(([h, p, b, w, k, a]) => `<section class="ch"><div class="ch-t"><h3>${h}</h3><p>${p}</p><a class="btn" href="../#upit">${b}</a></div><div class="${k}">${w.map((i) => work(i)).join('')}</div>${a ? `<p class="also"><b>Još:</b> ${a}</p>` : ''}</section>`).join('')}`],
+  2: ['Zid', () => `<h2>Radovi</h2><div class="wall">${['goathell', 'fitfolio', 'infernal', 'sisy', 'naglasci', 'vodic', 'intranet', 'ai'].map((i) => `<div class="z-${i}">${work(i).replace('tones2', 'tones1')}</div>`).join('')}</div><p class="also below">${also}</p>`],
+  3: ['Vitrina', () => `<div class="vit"><div class="vit-h"><h2>Radovi</h2><div class="vit-n"><button type="button" data-go="-1" aria-label="Prethodni rad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" data-go="1" aria-label="Sljedeći rad"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 4l8 8-8 8"/></svg></button></div></div><div class="reel">${ids.map((i) => `<div data-id="${i}">${work(i)}</div>`).join('')}</div><div class="idx">${ids.map((i) => `<button type="button" data-to="${i}">${W[i].s}</button>`).join('')}</div></div><p class="also below">${also}</p>`],
+  4: ['Popis', () => `<h2>Radovi</h2><p class="say4" aria-live="polite"></p><div class="names"></div><p class="also below">${also}</p>`],
+};
+
+let stop = () => {};
+const after = {
+  3() {
+    const vit = $('.vit'), reel = $('.reel'), sl = $$('.reel > *');
+    const set = (i) => { vit.style.setProperty('--c', W[ids[i]].c); $$('.idx button').forEach((b, k) => b.setAttribute('aria-current', k === i)); $('[data-go="-1"]').disabled = !i; $('[data-go="1"]').disabled = i === ids.length - 1; };
+    const now = () => Math.round(reel.scrollLeft / reel.clientWidth);
+    const go = (i) => reel.scrollTo({ left: sl[i].offsetLeft - sl[0].offsetLeft, behavior: 'smooth' });
+    reel.addEventListener('scroll', () => set(now()), { passive: true });
+    $$('[data-go]').forEach((b) => { b.onclick = () => go(Math.max(0, Math.min(ids.length - 1, now() + +b.dataset.go))); });
+    $$('[data-to]').forEach((b) => { b.onclick = () => go(ids.indexOf(b.dataset.to)); });
+    set(0);
+  },
+  4() {
+    const box = $('.names'), say = $('.say4');
+    const wide = [['goathell', 'fitfolio'], ['infernal', 'vodic'], ['sisy', 'intranet'], ['naglasci', 'ai']];
+    let on;
+    const pick = (b) => { if (b === on) return; on?.classList.remove('on'); on = b; b.classList.add('on'); say.textContent = W[b.dataset.open].k; };
+    const fit = () => {
+      const rows = innerWidth < 900 ? ids.map((i) => [i]) : wide;
+      box.innerHTML = rows.map((r) => `<div class="r">${r.map((i) => `<button type="button" data-open="${i}" style="--art:url(../img/${art[i]}-slovo.webp)">${W[i].s}</button>`).join('')}</div>`).join('');
+      const full = box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft);
+      $$('.r', box).forEach((r) => {
+        const bs = $$('button', r); r.style.fontSize = '100px'; bs.forEach((b) => { b.style.fontSize = '100px'; });
+        const w = bs.reduce((a, b) => a + b.getBoundingClientRect().width, 0) + (bs.length - 1) * 30;
+        bs.forEach((b) => { b.style.fontSize = `${(full / w) * 100}px`; });
+      });
+      $$('button', box).forEach((b) => { b.onpointerenter = (e) => e.pointerType === 'mouse' && pick(b); b.onfocus = () => pick(b); });
+      on = null; pick($('button', box));
+    };
+    const scroll = () => {
+      if (matchMedia('(hover: hover)').matches && innerWidth >= 900) return;
+      const y = innerHeight * .42; let best, d = 1e9;
+      $$('button', box).forEach((b) => { const r = b.getBoundingClientRect(); const k = Math.abs((r.top + r.bottom) / 2 - y); if (k < d) { d = k; best = b; } });
+      if (best) pick(best);
+    };
+    let w = innerWidth; const rs = () => { if (innerWidth !== w) { w = innerWidth; fit(); } };
+    document.fonts.ready.then(() => { fit(); scroll(); });
+    addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', rs);
+    stop = () => { removeEventListener('scroll', scroll); removeEventListener('resize', rs); };
+  },
+};
+
+const d = $('#d');
+const fill = (id) => {
+  const w = W[id], next = ids[(ids.indexOf(id) + 1) % ids.length];
+  d.style.setProperty('--c', w.c);
+  d.innerHTML = `<div class="o"><div class="o-top"><button type="button" class="btn" data-x>Zatvori</button><button type="button" class="btn l" data-next="${next}">Sljedeći rad</button></div><h3 id="dn">${w.n}</h3><p class="t">${w.t}</p>${w.live ? `<p><a href="${w.live}" target="_blank" rel="noopener">Otvori stranicu u novoj kartici</a></p><iframe src="${w.live}" title="${w.n}" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>` : media(id)}</div>`;
+  d.scrollTop = 0;
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const morph = (from, fn, to) => {
+  if (!document.startViewTransition || calm || !from) return fn();
+  from.style.viewTransitionName = 'rad';
+  const t = document.startViewTransition(() => { from.style.viewTransitionName = ''; fn(); const e = to?.(); if (e) e.style.viewTransitionName = 'rad'; });
+  t.finished.finally(() => { const e = to?.(); if (e) e.style.viewTransitionName = ''; });
+};
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-open]'), x = e.target.closest('[data-x]'), n = e.target.closest('[data-next]'), s = e.target.closest('[data-v]');
+  if (o) morph($('.md', o) || o, () => { fill(o.dataset.open); d.showModal(); }, () => $('iframe, .md', d));
+  if (x) d.close();
+  if (n) fill(n.dataset.next);
+  if (s) location.hash = `skica-${s.dataset.v}`;
+});
+d.addEventListener('close', () => { d.innerHTML = ''; });
+
+$('.sw').innerHTML = Object.entries(views).map(([k, [n]]) => `<button type="button" data-v="${k}">${n}</button>`).join('');
+const show = () => {
+  const k = /skica-([1-4])/.exec(location.hash)?.[1] || '1';
+  stop(); stop = () => {};
+  $('#v').innerHTML = views[k][1]();
+  $$('.sw button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === k));
+  scrollTo(0, 0);
+  after[k]?.();
+};
+addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>
