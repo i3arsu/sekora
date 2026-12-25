@@ -499,38 +499,6 @@ for (const box of $$('.live')) {
   });
 }
 
-/* ---------- naglasci ---------- */
-{
-  let audio;
-  const play = (b, sound) => {
-    const len = +b.dataset.len;
-    b.style.setProperty('--len', `${len * 1.5}s`);
-    b.classList.remove('play');
-    b.getBoundingClientRect();
-    b.classList.add('play');
-    if (!sound) return;
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    audio.resume();
-    const o = audio.createOscillator(), g = audio.createGain(), lp = audio.createBiquadFilter();
-    const at = audio.currentTime + 0.02, f = b.dataset.f.split(',').map(Number);
-    o.type = 'sawtooth';
-    lp.type = 'lowpass';
-    lp.frequency.value = 900;
-    o.frequency.setValueAtTime(f[0], at);
-    f.slice(1).forEach((v, i) => o.frequency.exponentialRampToValueAtTime(v, at + (len * 1.5 * (i + 1)) / (f.length - 1)));
-    g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(0.16, at + 0.04);
-    g.gain.setValueAtTime(0.16, at + len * 1.5 - 0.08);
-    g.gain.linearRampToValueAtTime(0, at + len * 1.5);
-    o.connect(lp).connect(g).connect(audio.destination);
-    o.start(at);
-    o.stop(at + len * 1.5 + 0.05);
-  };
-  const tones = $$('.tones button');
-  tones.forEach((b) => b.addEventListener('click', () => play(b, true)));
-  once($('.tones'), () => { if (!calm.matches) tones.forEach((b, i) => setTimeout(() => play(b, false), i * 450)); });
-}
-
 /* ---------- jedna prijava ---------- */
 {
   const btn = $('#sso'), doors = $('#doors');
