@@ -346,48 +346,57 @@ if (byId[location.hash.slice(1)]) openFull(location.hash.slice(1));
 
 /* ---------- skice: ptica i heroj ---------- */
 {
-  // oko prati miš ili zadnji dodir
+  // oko prati miš ili dodir, a dok se piše upit gleda u polje
   const alive = $$('.ziva');
-  if (!calm.matches && alive.length) addEventListener('pointermove', (e) => {
-    for (const b of alive) {
-      const eye = $('.b-eye', b), r = eye.getBoundingClientRect(), dx = e.clientX - r.x - r.width / 2, dy = e.clientY - r.y - r.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 220) * 1.5;
-      eye.style.translate = `${(dx / d) * m}px ${(dy / d) * m}px`;
-    }
-  }, { passive: true });
-
-  // uzorak: pločica se na dodir okrene za četvrtinu
-  for (const g of $$('.tile')) {
-    const p = $('path', g);
-    const turn = () => p.style.setProperty('--a', `${parseFloat(p.style.getPropertyValue('--a')) + 90}deg`);
-    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') turn(); });
-    g.addEventListener('click', turn);
-  }
-
-  // grana: ptica skoči na odabranu uslugu
-  const list = $('#grana');
-  if (list) {
-    const rows = $$('.g-row', list), b = $('.g-bird', list);
-    let y = 0;
-    const place = () => rows.find((r) => r.classList.contains('on')).offsetTop;
-    const sit = () => { y = place(); b.style.transform = `translateY(${y}px)`; };
-    // visina odabranog reda mijenja se odmah, pa ptica zna kamo slijeće
-    const pick = (row) => {
-      if (row.classList.contains('on')) return;
-      const from = y;
-      rows.forEach((r) => { r.classList.toggle('on', r === row); $('button', r).setAttribute('aria-expanded', r === row); });
-      sit();
-      if (!calm.matches) b.animate([{ transform: `translateY(${from}px)`, easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: `translate(-14px, ${Math.min(from, y) - 44}px) rotate(-8deg)`, easing: 'cubic-bezier(.6,0,.8,.4)', offset: 0.5 }, { transform: `translateY(${y}px) scale(1.06, .9)`, offset: 0.86 }, { transform: `translateY(${y}px)` }], { duration: 460 });
+  if (!calm.matches && alive.length) {
+    const look = (x, y) => {
+      for (const b of alive) {
+        const eye = $('.b-eye', b), r = eye.getBoundingClientRect(), dx = x - r.x - r.width / 2, dy = y - r.y - r.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 220) * 1.5;
+        eye.style.translate = `${(dx / d) * m}px ${(dy / d) * m}px`;
+      }
     };
-    rows.forEach((r) => $('button', r).addEventListener('click', () => pick(r)));
-    sit();
-    addEventListener('resize', sit);
-    document.fonts?.ready.then(sit);
+    addEventListener('pointermove', (e) => look(e.clientX, e.clientY), { passive: true });
+    $('#form').addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); look(r.x + r.width / 3, r.y + r.height / 2); });
   }
 
-  // ista ptica dočeka na crti svake sekcije
-  const lines = $$('.linija');
-  if (lines.length) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('tu', e.isIntersecting)), { rootMargin: '-8% 0px -12%' });
-    lines.forEach((l) => io.observe(l));
+  // natpis: pri skrolu se smanji i sjedne na mjesto logotipa u zaglavlju
+  const word = $('.d-natpis .h-word');
+  if (word) {
+    const svg = $('.natpis', word), mark = $('.logo .natpis');
+    let way = 1, small = 1;
+    const dock = () => {
+      const p = clamp(scrollY / way, 0, 1);
+      if (!calm.matches) svg.style.transform = `scale(${1 - (1 - small) * p})`;
+      document.documentElement.classList.toggle('docked', p === 1);
+    };
+    const measure = () => {
+      const m = mark.getBoundingClientRect();
+      small = m.height / svg.clientHeight;
+      way = Math.max(1, word.getBoundingClientRect().bottom + scrollY - m.bottom);
+      dock();
+    };
+    addEventListener('scroll', dock, { passive: true });
+    addEventListener('resize', measure);
+    measure();
+  }
+
+  // uzorak: pločica se okrene pod mišem, a dodir pošalje val kroz cijeli uzorak
+  const turn = (g, wait = 0) => {
+    const p = $('path', g);
+    p.style.transitionDelay = `${wait}ms`;
+    p.style.setProperty('--a', `${parseFloat(p.style.getPropertyValue('--a')) + 90}deg`);
+  };
+  for (const g of $$('.tile')) {
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') turn(g); });
+    g.addEventListener('click', () => {
+      const at = (el) => { const r = $('rect', el).getBoundingClientRect(); return [r.x, r.y, r.width]; };
+      const [x, y, w] = at(g);
+      for (const o of $$('.tile', g.closest('svg'))) { const [a, b] = at(o); turn(o, calm.matches ? 0 : (Math.hypot(a - x, b - y) / w) * 70); }
+    });
+  }
+  const strips = $$('.traka');
+  if (strips.length) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('tu'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12%' });
+    strips.forEach((x) => io.observe(x));
   }
 }

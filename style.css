@@ -237,29 +237,6 @@ html:not(.js) .shut { display: none; }
 
 @keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
 
-/* o meni */
-.about { padding-bottom: var(--tail); }
-.about .lead { grid-area: 1 / 2 / span 2; }
-.face { width: clamp(180px, 18vw, 300px); border-radius: 50%; margin-top: 30px; }
-.about h3 { font-size: 32px; margin-top: clamp(0px, 1.4vw, 24px); }
-.path li, .years { display: grid; grid-template-columns: calc(var(--c1) * .5) calc(var(--c1) * .5) minmax(0, 1fr); }
-.p-what, .p-text { padding-right: 24px; }
-.track, .years div { margin-left: var(--g); }
-.path li { align-items: center; }
-.path li > :not(.track) { padding-block: 16px; }
-.path b { font-weight: 800; font-size: 21px; line-height: 1.25; }
-.p-text { font-size: 17px; line-height: 1.4; }
-.p-when { display: none; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
-.years { height: 34px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.years div { grid-column: 3; position: relative; }
-.years span { position: absolute; bottom: 4px; translate: -50% 0; }
-.track { position: relative; align-self: stretch; min-height: 84px; }
-.track u { position: absolute; top: 0; bottom: 0; width: 1px; background: #00000026; }
-.bar { position: absolute; top: calc(50% - 24px); height: 48px; background: #000; color: #fff; border-radius: 6px; font-size: 16px; font-weight: 600; display: flex; align-items: center; padding-inline: 14px; white-space: nowrap; }
-.bar.open { border-radius: 6px 0 0 6px; }
-.bar.short { padding: 0; color: #000; }
-.bar.short span { position: absolute; left: calc(100% + 10px); background: #fff; padding: 4px 6px; }
-
 /* vještine */
 .skills { background: #000; color: #fff; padding-bottom: var(--tail); }
 .skills :focus-visible { outline-color: #fff; }
@@ -276,8 +253,6 @@ html:not(.js) .shut { display: none; }
 .sk button { font-weight: inherit; letter-spacing: inherit; line-height: inherit; text-align: left; border-radius: 6px; margin-inline: -.14em; padding-inline: .14em; text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: #ffffff80; text-underline-offset: .16em; }
 .sk button:hover { text-decoration-color: #fff; }
 .sk button[aria-pressed="true"] { background: var(--c, #fff); color: #000; text-decoration-color: transparent; }
-.sk .sk-text dd { display: block; font-size: 21px; font-weight: 500; letter-spacing: 0; line-height: 1.45; max-width: 52ch; }
-
 /* upit */
 .ask { background: #f5b014; padding-bottom: var(--tail); }
 .ask form { grid-column: 2; }
@@ -308,16 +283,6 @@ legend, .f label { font-weight: 700; padding: 0; margin-bottom: 10px; display: b
 .portal { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
 
 @media (max-width: 1080px) {
-  .path li, .years { grid-template-columns: minmax(0, 1fr); }
-  .years div { grid-column: 1; }
-  .track, .years div { margin-left: 0; }
-  .p-what, .p-text { padding-right: 0; }
-  .path li { gap: 0; }
-  .path li > :not(.track) { padding-block: 0; }
-  .path li > .p-what { padding-top: 28px; }
-  .p-text { margin-top: 6px; }
-  .track { min-height: 62px; }
-  .bar { height: 38px; top: 14px; }
   .full-in { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
 }
 @media (max-width: 760px) {
@@ -367,16 +332,6 @@ legend, .f label { font-weight: 700; padding: 0; margin-bottom: 10px; display: b
   .live { height: 72svh; }
   .screens { display: flex; overflow-x: auto; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); scroll-snap-type: x mandatory; }
   .screens img { flex: 0 0 72%; order: 0 !important; scroll-snap-align: center; border-radius: 34px; min-width: 0; }
-
-  .about .head { grid-template-columns: minmax(0, 1fr) auto; }
-  .about .lead { grid-area: 2 / 1 / auto / span 2; }
-  .face { width: 88px; margin: -22px 0; }
-  .years, .track { display: none; }
-  .path li { padding: 18px 0; border-top: 2px solid #000; }
-  .path li > .p-what { padding-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; }
-  .p-what p { grid-column: 1 / -1; }
-  .p-when { display: block; }
-  .path { margin-top: 18px; }
   .sk-side { display: none; }
   .sk > div { gap: 0; }
   .ask form { grid-column: 1; }
