@@ -10,14 +10,14 @@
 
 /* slova: Gabarito za naslove, Instrument Sans za tekst */
 body { font: 400 17px/1.6 'Instrument Sans', system-ui, sans-serif; color: #16233f; }
-h1, h2, h3, .lift, .msg, .fly, .leaf b, .room b, .paper > p, .five b, .sk dd { font-family: Gabarito, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
+h1, h2, h3, .lift, .msg, .fly, .mod > b, .m-vote text, .paper > p, .five b { font-family: Gabarito, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
 h1 { font-size: clamp(40px, 5vw, 96px); line-height: 1.05; }
 h2 { font-size: clamp(36px, 3.4vw, 64px); line-height: 1.1; }
 h3, .more h3, .slide h3, .papers h3 { font-size: 28px; line-height: 1.2; letter-spacing: 0; }
 .lead p, .uvod { font-size: clamp(18px, 1.53vw, 25px); line-height: 1.5; }
 .uvod { max-width: 34ch; margin-top: 20px; text-wrap: balance; }
-.hint, .tech, .top nav, .end-row, .sk dt { font-weight: 600; font-size: 16px; }
-::selection, .sc ::selection, .full ::selection, .skills ::selection { background: #f7c520; color: #16233f; }
+.hint, .tech, .top nav, .end-row { font-weight: 600; font-size: 16px; }
+::selection, .sc ::selection, .full ::selection { background: #f7c520; color: #16233f; }
 
 /* gumbi i poveznice */
 .btn, .top.dark .btn { background: var(--btn); color: var(--btn-ink); border: 2px solid var(--btn); border-radius: 10px; font-weight: 600; font-size: 17px; line-height: 24px; padding: 14px 24px; transition: background-color .15s, border-color .15s; }
@@ -65,15 +65,12 @@ h3, .more h3, .slide h3, .papers h3 { font-size: 28px; line-height: 1.2; letter-
 .h-word .natpis { width: 100%; height: auto; transform-origin: 0 100%; will-change: transform; }
 .n-text { display: grid; grid-template-columns: var(--cols); column-gap: var(--g); align-items: start; margin-top: clamp(28px, 3.4vw, 60px); }
 .n-text .uvod { margin-top: clamp(0px, .5vw, 10px); }
-.d-natpis .gym, .d-natpis .doors, .d-natpis .order { margin-inline: var(--edge); width: auto; border-radius: 20px; }
+.d-natpis .gym, .d-natpis .order { margin-inline: var(--edge); width: auto; border-radius: 20px; }
 .d-natpis .gym { overflow: clip; padding-top: 0; margin-bottom: var(--tail); }
 .d-natpis .lift { top: 36px; }
-.d-natpis .doors { overflow: clip; border-radius: 20px; }
 .d-natpis .order { background: #eaf1fb; padding: 40px 0 0 48px; overflow: clip; margin-bottom: var(--tail); }
 .d-natpis .printer { margin-right: 0; }
 .d-natpis .feed { padding-right: 48px; }
-.d-natpis .leaf { background: #16233f; box-shadow: inset -2px 0 0 #3b4863; } .d-natpis .open .leaf { background: #3b4863; }
-.d-natpis .leaf::before { border-color: #5c6881; }
 .d-natpis .hero { padding-bottom: 0; }
 .d-natpis { --ins: clamp(8px, 1.4vw, 28px); }
 .d-natpis .ask { margin-inline: var(--ins); border-radius: 20px; }
@@ -105,14 +102,11 @@ h3, .more h3, .slide h3, .papers h3 { font-size: 28px; line-height: 1.2; letter-
 .gym .hint { background: #16233f; color: #fff; border-radius: 8px; }
 .ph.main { box-shadow: 0 34px 70px -18px #16233f99; }
 
-/* programi */
-.door { --l: #fdeba9; } .door:nth-child(2), .door:nth-child(5) { --l: #f7c520; } .door:nth-child(3) { --l: #d3e2f7; }
-.room { color: #16233f; }
-.ui i, .r-rooms i:nth-child(4n+2), .r-exams i:nth-child(5n+4) { background: #2e6bc6; }
-.r-portal i:nth-child(n+2), .r-exams i { background: #8fb4ec; } .r-rooms i { background: #fff; } .r-rooms i:nth-child(7n) { background: #16233f; }
-.r-teach i { background: linear-gradient(90deg, #2e6bc6 22%, #0000 22% 26%, #fff 26%); }
-.leaf { background: #2e6bc6; box-shadow: inset -2px 0 0 #1b437f; } .open .leaf { background: #1b437f; }
-.leaf::before { border-color: #8fb4ec; border-radius: 10px; } .leaf::after { background: #f7c520; }
+/* programi: mreža u bojama ptice */
+.net { --rooms: #2e6bc6; --exams: #d3e2f7; --exams-ink: #16233f; --teach: #6ea3f0; --teach-ink: #16233f; --vote: #16233f; --hub: #f7c520; --hub-ink: #16233f; --new: #f7c520; --round: 20px; }
+.mod > b, .m-vote text { letter-spacing: 0; }
+.net i.new, .js .m-exams i.new { color: #16233f; }
+.m-exams i.on:not(.new) { background: #fff; } .m-rooms i { color: #16233f; }
 
 /* automatizacija */
 .msg mark { background-image: linear-gradient(var(--mark), var(--mark)); }
@@ -124,14 +118,6 @@ h3, .more h3, .slide h3, .papers h3 { font-size: 28px; line-height: 1.2; letter-
 
 /* ostalo */
 .more li, .five li, .papers li { border-color: var(--line); }
-
-/* tehnologije */
-.sk { gap: clamp(20px, 1.8vw, 32px); }
-.sk dd { font-size: clamp(21px, 1.6vw, 28px); font-weight: 600; line-height: 1.4; gap: 4px clamp(14px, 1.3vw, 24px); }
-.sk button { text-decoration-color: var(--line); } .sk button:hover { text-decoration-color: var(--ink); }
-.sk button[aria-pressed="true"] { background: var(--mark); color: var(--mark-ink); }
-.sk-out a { background: var(--chip); color: #16233f; font-weight: 600; border-radius: 8px; letter-spacing: 0; }
-[data-t="bijelo"] .sk-out a { background: #eaf1fb; }
 
 /* upit */
 legend, .f label { font-weight: 600; }
@@ -187,16 +173,12 @@ legend, .f label { font-weight: 600; }
   .u-band { aspect-ratio: 4 / 3; }
   .uzorak { width: 200%; margin-left: -100%; } .traka svg { width: 200%; }
 
-  .d-natpis .doors { margin-inline: var(--edge); }
   .d-natpis .order { padding: 20px 20px 0; }
   .d-natpis .printer { margin-inline: -20px; }
   .d-natpis .feed { padding-inline: 20px; }
   .d-natpis .msg { font-size: 28px; }
   .d-natpis .gym { height: 640px; } .d-natpis .lift { top: 24px; font-size: 22vw; } .d-natpis .phones { inset: calc(24px + 17vw) 0 0; }
-  .room b, .leaf b { font-size: 34px; }
   .tabs { gap: 4px 16px; font-size: 16px; letter-spacing: -.01em; }
-  .floor { padding-block: 20px 28px; } .floor .hint { margin-left: -12px; padding-inline: 12px; }
-  .sk { gap: 14px; } .sk dd { font-size: 20px; gap: 0 14px; }
 
   .izbor { gap: 2px; } .izbor a { padding: 10px 13px; font-size: 15px; }
 }

@@ -2,7 +2,7 @@ import { W, H, LETTERS } from './letters.js?v=8688eb50';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { word: projects, orders, where, t } = JSON.parse($('#data').textContent);
+const { word: projects, orders, log, t } = JSON.parse($('#data').textContent);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -250,42 +250,6 @@ const once = (el, fn, threshold = 0.45) => {
   });
 }
 
-/* ---------- vještine i gdje su korištene ---------- */
-{
-  const out = $('#skOut'), list = $('ul', out), title = $('p', out), side = $('.sk-side');
-  const btns = $$('#sk button'), narrow = matchMedia('(max-width: 760px)');
-  let now = null;
-  const pick = (b) => {
-    if (b === now) return;
-    now?.setAttribute('aria-pressed', 'false');
-    now = b;
-    b.setAttribute('aria-pressed', 'true');
-    const used = b.dataset.w.split(' ').map((k) => where[k]);
-    b.style.setProperty('--c', used[0].color);
-    title.replaceChildren(Object.assign(document.createElement('b'), { textContent: b.textContent }), `, ${t.used}`);
-    list.replaceChildren(...used.map((u) => {
-      const li = document.createElement('li'), a = document.createElement('a');
-      a.href = u.href;
-      a.textContent = u.name;
-      a.style.setProperty('--c', u.color);
-      li.append(a);
-      return li;
-    }));
-  };
-  // na mobitelu odgovor stoji odmah ispod grupe u kojoj je pojam
-  const put = (b) => (narrow.matches ? b.closest('div').append(out) : side.append(out));
-  for (const b of btns) {
-    b.addEventListener('click', () => steady(b, () => { pick(b); put(b); }));
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !narrow.matches) pick(b); });
-    b.addEventListener('focus', () => { if (b.matches(':focus-visible') && !narrow.matches) pick(b); });
-  }
-  out.hidden = false;
-  const first = btns.find((b) => b.textContent === 'Next.js') ?? btns[0];
-  pick(first);
-  put(first);
-  narrow.addEventListener('change', () => put(now));
-}
-
 /* ---------- živi prikaz stranica ---------- */
 for (const box of $$('.live')) {
   const btn = $('.live-on', box);
@@ -348,17 +312,48 @@ for (const box of $$('.live')) {
   once(gym, () => setTimeout(() => { if (!touched) toggle(sets[1]); }, 900), 0.6);
 }
 
-/* ---------- jedna prijava ---------- */
+/* ---------- mreža aplikacija: radnja u jednoj aplikaciji otputuje u portal ---------- */
 {
-  const btn = $('#sso'), doors = $('#doors');
-  let touched = false;
-  const toggle = () => {
-    const v = doors.classList.toggle('open');
-    btn.setAttribute('aria-pressed', v);
-    btn.textContent = v ? t.signOut : t.signIn;
+  const net = $('#net'), list = $('#log'), hub = $('.hub', net), votes = [27, 21, 30];
+  const step = { rooms: 0, exams: 0, teach: 0, vote: 0 };
+  let touched = false, last = Promise.resolve();
+  const show = (k) => {
+    const m = $(`.m-${k}`, net), n = step[k];
+    for (const el of $$('[data-at]', m)) { el.classList.toggle('on', el.dataset.at <= n); el.classList.toggle('new', n > 0 && +el.dataset.at === n); }
+    if (k === 'teach') { const row = $('[data-live-h]', m), v = 24 + n * 2; row.style.setProperty('--v', v / 30); $('b span', row).textContent = v; }
+    if (k === 'vote') { const yes = n ? votes[n - 1] : 0; $$('circle', m).forEach((c, i) => { c.style.transitionDelay = `${i * 14}ms`; c.setAttribute('class', n ? (i < yes ? 'yes' : 'no') : ''); }); $('text', m).textContent = n ? yes : 0; }
   };
-  btn.addEventListener('click', () => { touched = true; toggle(); });
-  once(doors, () => setTimeout(() => { if (!touched) toggle(); }, 900), 0.6);
+  const arrive = (text) => {
+    const li = Object.assign(document.createElement('li'), { textContent: text });
+    list.prepend(li);
+    while (list.children.length > 3) list.lastElementChild.remove();
+    if (calm.matches) return;
+    list.animate([{ transform: `translateY(${-li.offsetHeight}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    hub.animate([{ transform: 'none' }, { transform: 'scale(1.025)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' });
+  };
+  const act = async (k) => {
+    step[k] = (step[k] % 3) + 1;
+    show(k);
+    const text = log[k][step[k] - 1], joint = $(`.j-${k}`, net);
+    let trip;
+    if (!calm.matches) {
+      const css = getComputedStyle(joint), [a, b] = ['--a', '--b'].map((v) => `rotate(${css.getPropertyValue(v)})`);
+      trip = $('circle', joint).animate([{ transform: a, opacity: 1 }, { transform: b, opacity: 1 }], { duration: 620, delay: 160, easing: 'cubic-bezier(.45, 0, .4, 1)' }).finished.catch(() => {});
+    }
+    // i kod brzih dodira poruke stižu redom kojim su poslane
+    last = Promise.all([last, trip]).then(() => arrive(text));
+    await last;
+  };
+  const names = Object.keys(step);
+  names.forEach(show);
+  $$('.mod[data-m]', net).forEach((m) => m.addEventListener('click', () => { touched = true; list.setAttribute('aria-live', 'polite'); act(m.dataset.m); }));
+  // moduli se slože kad mreža dođe na ekran, pa svaka aplikacija jednom javi nešto portalu
+  once(net, async () => {
+    net.classList.add('on');
+    if (calm.matches) return;
+    await new Promise((r) => setTimeout(r, 1300));
+    for (const k of names) { if (touched) return; await act(k); await new Promise((r) => setTimeout(r, 420)); }
+  }, 0.4);
 }
 
 /* ---------- poruka u narudžbu: riječi lete na papir ---------- */
