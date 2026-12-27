@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
+<meta name="build" content="a180cd97">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="Sekora">
@@ -241,5 +242,22 @@
   </div>
 </footer>
 <script type="application/json" id="data">{"word":[{"id":"vodic","name":"Student guide","kind":"mobile guide to Pula","color":"#ff9ac8","src":"../img/rijec-vodic.webp?v=2f5d49a1","small":"../img/rijec-vodic-m.webp?v=76ee26c8"},{"id":"goathell","name":"GoatHell Metal Fest","kind":"festival website","color":"#f5b014","src":"../img/rijec-goathell.webp?v=f0bb8900","small":"../img/rijec-goathell-m.webp?v=64072d24"},{"id":"intranet","name":"UNIPU Intranet","kind":"connected apps for university staff","color":"#8db4ff","src":"../img/rijec-intranet.webp?v=f0c2add6","small":"../img/rijec-intranet-m.webp?v=8b94c51a"},{"id":"fitfolio","name":"FitFolio","kind":"app for personal trainers","color":"#a99df5","src":"../img/rijec-fitfolio.webp?v=396b8cc0","small":"../img/rijec-fitfolio-m.webp?v=ae435729"},{"id":"infernal","name":"Infernal Tenebra","kind":"band website","color":"#cbc2ea","src":"../img/rijec-infernal.webp?v=4debaba6","small":"../img/rijec-infernal-m.webp?v=d84fd776"},{"id":"ai","name":"Language model research","kind":"three published papers","color":"#ff7f52","src":"../img/rijec-ai.webp?v=b264bfd0","small":"../img/rijec-ai-m.webp?v=ad988120"}],"orders":[{"tab":"Building store","text":"Hi, I need [3 bags] of [cement] and [2 buckets] of [white paint], delivered [on Friday] to [Fažana].","rows":[["Cement","3 bags"],["White paint","2 buckets"]],"meta":[["Delivery","Friday"],["Place","Fažana"]]},{"tab":"Florist","text":"Good afternoon! [One] [wedding bouquet] and [12] [table arrangements], I will collect them [on Saturday at 9].","rows":[["Wedding bouquet","1"],["Table arrangement","12"]],"meta":[["Collection","Saturday, 9:00"],["Place","in store"]]},{"tab":"Caterer","text":"Hello, for a meeting: [20] [sandwiches] and [2 trays] of [cakes], [tomorrow by 11] to [Rovinj].","rows":[["Sandwiches","20"],["Cakes","2 trays"]],"meta":[["Delivery","tomorrow, 11:00"],["Place","Rovinj"]]}],"log":{"rooms":["Room 1 booked","Room 2 booked","Room 3 booked"],"exams":["Summer date added","Autumn date added","All dates added"],"teach":["2 taught hours added","2 taught hours added","2 taught hours added"],"vote":["Item 1 passed","Item 2 passed","Item 3 passed"]},"t":{"open":"Open project","pause":"Pause","play":"Play","needName":"Enter your name or company.","needMsg":"Write what you need.","subject":"Enquiry from the website","opened":"The enquiry is opening in your mail app. Send it from there.","copied":"Copied. Paste it into an email to"}}</script>
+<script>
+{
+  const mark = /name="build" content="(\w+)"/, now = document.querySelector('meta[name="build"]').content;
+  const check = async () => {
+    if (document.hidden) return;
+    try {
+      const next = (await (await fetch(location.pathname, { cache: 'no-cache' })).text()).match(mark)?.[1];
+      if (!next || next === now || sessionStorage.build === next || document.querySelector('.full[open]') || document.querySelector('#fn').value || document.querySelector('#fm').value) return;
+      sessionStorage.build = next;
+      location.reload();
+    } catch {}
+  };
+  check();
+  document.addEventListener('visibilitychange', check);
+  addEventListener('pageshow', (e) => { if (e.persisted) check(); });
+}
+</script>
 </body>
 </html>

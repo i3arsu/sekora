@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
+<meta name="build" content="ff4b20bf">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="hr_HR">
 <meta property="og:site_name" content="Sekora">
@@ -233,6 +234,23 @@
   </div>
 </footer>
 <script type="application/json" id="data">{"word":[{"id":"vodic","name":"Studentski vodič","kind":"mobilni vodič kroz Pulu","color":"#ff9ac8","src":"../img/rijec-vodic.webp","small":"../img/rijec-vodic-m.webp"},{"id":"goathell","name":"GoatHell Metal Fest","kind":"festival, web stranica","color":"#f5b014","src":"../img/rijec-goathell.webp","small":"../img/rijec-goathell-m.webp"},{"id":"intranet","name":"UNIPU Intranet","kind":"mreža aplikacija za djelatnike","color":"#8db4ff","src":"../img/rijec-intranet.webp","small":"../img/rijec-intranet-m.webp"},{"id":"fitfolio","name":"FitFolio","kind":"aplikacija za trenere","color":"#a99df5","src":"../img/rijec-fitfolio.webp","small":"../img/rijec-fitfolio-m.webp"},{"id":"infernal","name":"Infernal Tenebra","kind":"bend, web stranica","color":"#cbc2ea","src":"../img/rijec-infernal.webp","small":"../img/rijec-infernal-m.webp"},{"id":"ai","name":"Istraživanje jezičnih modela","kind":"tri objavljena rada","color":"#ff7f52","src":"../img/rijec-ai.webp","small":"../img/rijec-ai-m.webp"}],"orders":[{"tab":"Stovarište","text":"Bok, trebam [3 vreće] [cementa] i [2 kante] [bijele boje], dostava [u petak] u [Fažanu].","rows":[["Cement","3 vreće"],["Bijela boja","2 kante"]],"meta":[["Dostava","petak"],["Mjesto","Fažana"]]},{"tab":"Cvjećarnica","text":"Dobar dan! [Jedan] [vjenčani buket] i [12] [aranžmana za stol], dolazim po njih [u subotu u 9].","rows":[["Vjenčani buket","1"],["Aranžman za stol","12"]],"meta":[["Preuzimanje","subota, 9:00"],["Mjesto","u dućanu"]]},{"tab":"Catering","text":"Pozdrav, za sastanak nam treba [20] [sendviča] i [2 pladnja] [kolača], [sutra do 11] u [Rovinj].","rows":[["Sendviči","20"],["Kolači","2 pladnja"]],"meta":[["Dostava","sutra, 11:00"],["Mjesto","Rovinj"]]}],"log":{"rooms":["Dvorana 1 rezervirana","Dvorana 2 rezervirana","Dvorana 3 rezervirana"],"exams":["Upisan ljetni rok","Upisan jesenski rok","Upisani svi rokovi"],"teach":["Upisana 2 sata nastave","Upisana 2 sata nastave","Upisana 2 sata nastave"],"vote":["Izglasana točka 1","Izglasana točka 2","Izglasana točka 3"]},"t":{"open":"Otvori projekt","pause":"Zaustavi","play":"Pokreni","needName":"Upišite ime ili naziv firme.","needMsg":"Napišite što vam treba.","subject":"Upit sa stranice","opened":"Upit se otvara u vašem mailu. Pošaljite ga odande.","copied":"Kopirano. Zalijepite u mail na"}}</script>
+<script>
+{
+  const mark = /name="build" content="(\w+)"/, now = document.querySelector('meta[name="build"]').content;
+  const check = async () => {
+    if (document.hidden) return;
+    try {
+      const next = (await (await fetch(location.pathname, { cache: 'no-cache' })).text()).match(mark)?.[1];
+      if (!next || next === now || sessionStorage.build === next || document.querySelector('.full[open]') || document.querySelector('#fn').value || document.querySelector('#fm').value) return;
+      sessionStorage.build = next;
+      location.reload();
+    } catch {}
+  };
+  check();
+  document.addEventListener('visibilitychange', check);
+  addEventListener('pageshow', (e) => { if (e.persisted) check(); });
+}
+</script>
 <nav class="izbor" aria-label="Skice"><a href="index.html">Vizitka</a><a href="natpis.html">Natpis</a><a href="uzorak.html" aria-current="page">Uzorak</a></nav>
 </body>
 </html>
