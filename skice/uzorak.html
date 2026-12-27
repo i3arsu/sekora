@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hr" style="--web:#f5b014">
+<html lang="hr" style="--web:#d9dedc">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
-<meta name="build" content="ff4b20bf">
+<meta name="build" content="cc4184da">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="hr_HR">
 <meta property="og:site_name" content="Sekora">
@@ -19,12 +19,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="znak.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=43ca8ca7">
+<link rel="stylesheet" href="../style.css?v=8088f13d">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="identitet.css?v=43ca8ca7">
+<link rel="stylesheet" href="identitet.css?v=8088f13d">
 <script>document.documentElement.classList.add('js')</script>
-<script type="module" src="skica.js?v=43ca8ca7"></script>
+<script type="module" src="skica.js?v=8088f13d"></script>
 </head>
 <body class="d-uzorak" data-bar="#fff">
 <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
@@ -49,7 +49,12 @@
     </div>
     <div class="car" role="group" aria-label="Primjeri web stranica">
       <ul class="rail" id="rail">
-        <li class="slide on" data-color="#f5b014"><a href="#goathell">
+        <li class="slide on" data-color="#d9dedc"><a href="#arta">
+          <picture><source media="(max-width: 760px)" srcset="../img/arta-mobitel.webp" width="780" height="976"><img src="../img/karusel-arta-m.webp" srcset="../img/karusel-arta-m.webp 900w, ../img/karusel-arta.webp 1600w" sizes="92svh" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+          <h3>Arta Apartmani</h3>
+          <p>Tri apartmana u starom gradu Pule</p>
+        </a></li>
+        <li class="slide" data-color="#f5b014"><a href="#goathell">
           <picture><source media="(max-width: 760px)" srcset="../img/goathell-mobitel.webp" width="780" height="976"><img src="../img/karusel-goathell-m.webp" srcset="../img/karusel-goathell-m.webp 900w, ../img/karusel-goathell.webp 1600w" sizes="92svh" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
           <h3>GoatHell Metal Fest</h3>
           <p>Festival ekstremnog metala u Puli</p>
@@ -65,7 +70,7 @@
           <p>Metal bend iz Pule</p>
         </a></li>
       </ul>
-      <div class="car-nav in"><button type="button" id="prev" aria-label="Prethodna stranica"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" id="next" aria-label="Sljedeća stranica"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p aria-live="polite"><span id="carNow">1</span> / 3</p></div>
+      <div class="car-nav in"><button type="button" id="prev" aria-label="Prethodna stranica"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" id="next" aria-label="Sljedeća stranica"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p aria-live="polite"><span id="carNow">1</span> / 4</p></div>
     </div>
   </article>
 
@@ -132,7 +137,15 @@
 </section>
 
 <div id="projekti">
-  
+  <dialog class="full" id="arta" data-t="nebo" aria-labelledby="arta-h">
+    <button type="button" class="shut" aria-label="Zatvori"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+    <div class="full-in">
+      <div class="full-text"><h2 id="arta-h" tabindex="-1">Arta Apartmani</h2>
+    <p>Stranica za tri apartmana u starom gradu Pule, na hrvatskom, engleskom, njemačkom i talijanskom. Gost odabere apartman i datume pa pošalje upit preko WhatsAppa.</p>
+    <p>Stranica je još u izradi. Ovo je snimka početne.</p><a class="btn" href="#upit" data-need="0">Trebam nešto slično</a></div>
+      <div class="full-show"><picture class="still"><source media="(max-width: 760px)" srcset="../img/arta-mobitel.webp" width="780" height="976"><img src="../img/arta.webp" width="1280" height="800" loading="lazy" alt="Početna stranica Arta Apartmani s fotografijama tri apartmana"></picture></div>
+    </div>
+  </dialog>
 
   <dialog class="full" id="goathell" data-t="nebo" aria-labelledby="goathell-h">
     <button type="button" class="shut" aria-label="Zatvori"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button>

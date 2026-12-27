@@ -133,7 +133,7 @@ legend, .f label { font-weight: 600; }
 /* rad preko cijelog ekrana */
 .full { color: var(--ink); } .shut { background: #16233f; } .shut:hover { background: #2e6bc6; }
 .full h2 { font-size: clamp(40px, 4.6vw, 80px); line-height: 1.05; letter-spacing: 0; }
-.live { border-radius: 20px; } .live-on { background: #fff; color: #16233f; font-weight: 600; border-radius: 10px; }
+.live, .still img { border-radius: 20px; } .live-on { background: #fff; color: #16233f; font-weight: 600; border-radius: 10px; }
 
 .ask { padding-bottom: clamp(40px, 4.4vw, 72px); }
 .end { padding-bottom: 76px; } /* mjesto za izbornik skica */

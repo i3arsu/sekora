@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="--web:#f5b014">
+<html lang="en" style="--web:#d9dedc">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
-<meta name="build" content="a180cd97">
+<meta name="build" content="8070d0a8">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:site_name" content="Sekora">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=8bc26435">
+<link rel="stylesheet" href="../style.css?v=be4c6ffe">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="../app.js?v=5c15e5cb"></script>
 </head>
@@ -57,7 +57,12 @@
     </div>
     <div class="car" role="group" aria-label="Website examples">
       <ul class="rail" id="rail">
-        <li class="slide on" data-color="#f5b014"><a href="#goathell">
+        <li class="slide on" data-color="#d9dedc"><a href="#arta">
+          <picture><source media="(max-width: 760px)" srcset="../img/arta-mobitel.webp?v=49661232" width="780" height="976"><img src="../img/karusel-arta-m.webp?v=e5dee834" srcset="../img/karusel-arta-m.webp?v=e5dee834 900w, ../img/karusel-arta.webp?v=5db13be7 1600w" sizes="92svh" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
+          <h3>Arta Apartmani</h3>
+          <p>Three apartments in the old town of Pula</p>
+        </a></li>
+        <li class="slide" data-color="#f5b014"><a href="#goathell">
           <picture><source media="(max-width: 760px)" srcset="../img/goathell-mobitel.webp?v=b9904e25" width="780" height="976"><img src="../img/karusel-goathell-m.webp?v=160bf397" srcset="../img/karusel-goathell-m.webp?v=160bf397 900w, ../img/karusel-goathell.webp?v=68222174 1600w" sizes="92svh" width="1600" height="1000" alt="" loading="lazy" decoding="async"></picture>
           <h3>GoatHell Metal Fest</h3>
           <p>Extreme metal festival in Pula</p>
@@ -73,7 +78,7 @@
           <p>Metal band from Pula</p>
         </a></li>
       </ul>
-      <div class="car-nav in"><button type="button" id="prev" aria-label="Previous site"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" id="next" aria-label="Next site"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p aria-live="polite"><span id="carNow">1</span> / 3</p></div>
+      <div class="car-nav in"><button type="button" id="prev" aria-label="Previous site"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button type="button" id="next" aria-label="Next site"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button><p aria-live="polite"><span id="carNow">1</span> / 4</p></div>
     </div>
   </article>
 
@@ -140,7 +145,15 @@
 </section>
 
 <div id="projekti">
-  
+  <dialog class="full" id="arta" style="--c:#d9dedc" aria-labelledby="arta-h">
+    <button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+    <div class="full-in">
+      <div class="full-text"><h2 id="arta-h" tabindex="-1">Arta Apartmani</h2>
+    <p>A site for three apartments in the old town of Pula, in Croatian, English, German and Italian. Guests pick an apartment and dates, then send an enquiry over WhatsApp.</p>
+    <p>The site is still in progress. This is a picture of the home page.</p><a class="btn" href="#upit" data-need="0">I need something similar</a></div>
+      <div class="full-show"><picture class="still"><source media="(max-width: 760px)" srcset="../img/arta-mobitel.webp?v=49661232" width="780" height="976"><img src="../img/arta.webp?v=ce0e65b6" width="1280" height="800" loading="lazy" alt="Arta Apartmani home page with photos of the three apartments"></picture></div>
+    </div>
+  </dialog>
 
   <dialog class="full" id="goathell" style="--c:#f5b014" aria-labelledby="goathell-h">
     <button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
