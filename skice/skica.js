@@ -3,6 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const { word: projects, orders, log, t } = JSON.parse($('#data').textContent);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
+const works = new Set($$('.full').map((d) => d.id));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -62,13 +63,14 @@ function shut(now) {
   const d = shown;
   if (!d) return;
   shown = null;
-  const end = () => { d.close(); $('.live', d)?.stop(); };
+  // ako je rad u međuvremenu ponovno otvoren, ostaje otvoren
+  const end = () => { if (shown === d) return; d.close(); $('.live', d)?.stop(); };
   if (!now && origin?.isConnected && !calm.matches) reveal(d, true).then(end, end);
   else end();
 }
 // natrag u pregledniku zatvara rad, a gumb i Esc rade isto što i natrag
 const leave = () => { if (history.state?.rad) history.back(); else { history.replaceState(null, '', location.pathname); shut(); } };
-addEventListener('popstate', () => { const id = location.hash.slice(1); if (byId[id]) openFull(id); else shut(); });
+addEventListener('popstate', () => { const id = location.hash.slice(1); if (works.has(id)) openFull(id); else shut(); });
 for (const d of $$('.full')) {
   $('.shut', d).addEventListener('click', leave);
   d.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
@@ -77,7 +79,7 @@ document.addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href^="#"]');
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const id = a.hash.slice(1);
-  if (byId[id]) { e.preventDefault(); openWork(id, $('picture', a) ?? a); return; }
+  if (works.has(id)) { e.preventDefault(); openWork(id, $('picture', a) ?? a); return; }
   if (a.dataset.need) $$('#form [name=type]')[a.dataset.need].checked = true;
   if (shown) {
     e.preventDefault();
@@ -337,7 +339,7 @@ for (const box of $$('.live')) {
 }
 
 /* ---------- adresa s imenom rada otvara taj rad ---------- */
-if (byId[location.hash.slice(1)]) openFull(location.hash.slice(1));
+if (works.has(location.hash.slice(1))) openFull(location.hash.slice(1));
 
 /* ---------- skice: ptica i heroj ---------- */
 {
