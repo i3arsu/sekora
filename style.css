@@ -89,6 +89,23 @@ h3 { font-size: 28px; line-height: 1.2; }
 .hero .act { gap: 10px 14px; margin-top: 32px; }
 .hero-bird { position: absolute; width: 55vw; right: 1.2vw; bottom: -7.5vw; }
 
+html .hero:only-child { min-height: 100svh; } /* stranica 404 */
+
+/* stranica jedne usluge: niži prvi ekran, pa popis, primjer i pitanja */
+.hero.mala { min-height: min(86svh, 46vw); }
+.mala .hero-bird { width: 42vw; bottom: -5.7vw; }
+.primjer { padding-bottom: var(--tail); }
+.desno { grid-column: 2; }
+.radovi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(16px, 2vw, 36px); }
+.radovi a { display: block; text-decoration: none; }
+.radovi img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 20px; background: #16233f; }
+.radovi h3 { margin-top: 16px; }
+.radovi a:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .14em; }
+.radovi p { margin-top: 4px; }
+.desno li:first-child { border-top: 0; padding-top: 0; }
+.desno.papers ul { margin-top: 0; }
+.desno .five p { margin: 0; }
+
 /* usluge: svaka je scena preko cijele širine, u njoj glumi stvarni rad */
 .sc { position: relative; overflow: clip; }
 
@@ -282,15 +299,16 @@ legend, .f label { font-weight: 600; padding: 0; margin-bottom: 10px; display: b
 /* kraj: ptica gleda u polje koje se ispunjava */
 .end { position: relative; }
 .end .in { display: grid; grid-template-columns: var(--cols); column-gap: var(--g); }
-.end .in > div { grid-column: 2; }
+.end .in > div, .end-nav { grid-column: 2; }
 .end-bird { position: absolute; left: calc(var(--edge) * .5); bottom: 0; width: min(45vw, 920px); overflow: hidden; pointer-events: none; }
 .end-word { padding-top: 12px; }
 .end-word svg { width: clamp(150px, 15vw, 260px); height: auto; }
+.end-nav { display: flex; flex-wrap: wrap; gap: 0 26px; padding-top: 14px; font-weight: 600; font-size: 16px; }
 .end-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 40px; padding-block: 22px 28px; font-weight: 600; font-size: 16px; }
 .end-row p { display: flex; align-items: center; gap: 22px; }
 
 /* samostalne poveznice: dovoljno visoke za prst */
-.live-link a, .end-row a, .act a:not(.btn), .top nav a:not(.btn), .logo { display: inline-flex; align-items: center; min-height: 44px; }
+.live-link a, .end-row a, .end-nav a, .act a:not(.btn), .top nav a:not(.btn), .logo { display: inline-flex; align-items: center; min-height: 44px; }
 .top .btn.small { min-height: 44px; }
 
 @media (max-width: 1080px) {
@@ -315,6 +333,11 @@ legend, .f label { font-weight: 600; padding: 0; margin-bottom: 10px; display: b
   .hero .act { flex-flow: row wrap; gap: 10px; margin-top: 22px; }
   .hero .btn { padding-inline: 16px; }
   .hero-bird { position: static; flex: none; align-self: flex-end; width: min(116vw, 640px); margin: auto -12px -10% 0; padding-top: 24px; }
+
+  .hero.mala { min-height: 0; }
+  .mala .hero-bird { width: min(84vw, 460px); padding-top: 32px; margin-bottom: -7.2%; }
+  .radovi { grid-template-columns: minmax(0, 1fr); }
+  .desno { grid-column: 1; }
 
   .slide { width: calc(100vw - 2 * var(--edge) - 28px); max-width: 420px; }
   .slide picture { aspect-ratio: 8 / 9; }

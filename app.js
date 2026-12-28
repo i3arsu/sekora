@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------- zaglavlje poprima boju plohe koja je ispod njega ---------- */
 {
-  const top = $('.top'), zones = $$('.hero, .sc, .more, .ask, .end').map((z) => [z, z.dataset.t, getComputedStyle(z).backgroundColor]);
+  const top = $('.top'), zones = $$('.hero, .sc, .more, .pod, .ask, .end').map((z) => [z, z.dataset.t, getComputedStyle(z).backgroundColor]);
   let queued = false;
   const paint = () => {
     queued = false;
@@ -124,7 +124,7 @@ const once = (el, fn, threshold = 0.45) => {
 };
 
 /* ---------- web: karusel ---------- */
-{
+if ($('#rail')) {
   const rail = $('#rail'), slides = $$('.slide', rail), count = $('#carNow'), last = slides.length - 1;
   let at = 0, queued = false;
   // prva stranica stoji uz lijevi rub, zadnja uz desni, ostale u sredini
@@ -191,7 +191,7 @@ for (const box of $$('.live')) {
 }
 
 /* ---------- FitFolio: svaki označeni set diže kilažu ---------- */
-{
+if ($('#gym')) {
   const gym = $('#gym'), out = $('#lift'), sets = $$('.set', gym);
   const text = (n) => Math.round(n).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'de-DE');
   let at = 540, touched = false, id = 0;
@@ -214,7 +214,7 @@ for (const box of $$('.live')) {
 }
 
 /* ---------- mreža aplikacija: radnja u jednoj aplikaciji otputuje u portal ---------- */
-{
+if ($('#net')) {
   const net = $('#net'), list = $('#log'), hub = $('.hub', net), votes = [27, 21, 30];
   const step = { rooms: 0, exams: 0, teach: 0, vote: 0 };
   let touched = false, last = Promise.resolve();
@@ -258,7 +258,7 @@ for (const box of $$('.live')) {
 }
 
 /* ---------- poruka u narudžbu: riječi lete na papir ---------- */
-{
+if ($('#order')) {
   const stage = $('#order'), msg = $('#msg'), paper = $('#paper'), body = $('#slip'), meta = $('#slipMeta'), tabs = $$('.tabs button', stage);
   let run = 0;
   const wait = (ms) => new Promise((r) => setTimeout(r, calm.matches ? 0 : ms));
