@@ -234,10 +234,13 @@ button.mod:hover { filter: brightness(1.07); } button.mod:active { transition-du
 .paper dd { font-weight: 600; }
 .ink { opacity: 0; }
 
-/* ostali projekti */
+/* popisi: ponuda, cijene i pitanja */
 .more { padding-bottom: var(--tail); }
 .more li { display: grid; grid-template-columns: var(--cols); gap: 6px var(--g); padding: 24px 0; border-top: 2px solid var(--line); align-items: baseline; }
 .more li:last-child { padding-bottom: 0; }
+.iznos { font: 700 clamp(24px, 1.9vw, 32px)/1.15 Gabarito, sans-serif; }
+.iznos + p { margin-top: 6px; }
+.bazna { margin-top: 6px; font-size: 16px; }
 
 /* rad preko cijelog ekrana */
 html:not(.js) .full { display: block; position: static; width: 100%; max-width: none; border: 0; padding: 0; }
