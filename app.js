@@ -1,141 +1,41 @@
-import { W, H, LETTERS } from './letters.js?v=8688eb50';
-
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const { word: projects, orders, log, t } = JSON.parse($('#data').textContent);
-const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
+const { orders, log, t } = JSON.parse($('#data').textContent);
 const works = new Set($$('.full').map((d) => d.id));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- riječ kao prozor: jedan projekt odjednom ---------- */
-const word = $('#word'), capLink = $('#capLink'), pauseBtn = $('#pause');
-const win = Object.assign(document.createElement('div'), { className: 'win' });
-win.setAttribute('aria-hidden', 'true');
-word.append(win);
-
-// granice stupaca stoje u razmacima između slova, sve u postocima širine riječi
-const cuts = [0, ...LETTERS.slice(1).map((l, i) => (LETTERS[i].x + LETTERS[i].w + l.x) / 2 / W), 1];
-const cols = LETTERS.map((l, i) => {
-  const el = document.createElement('i'), w = cuts[i + 1] - cuts[i];
-  el.style.cssText = `left:${cuts[i] * 100}%;width:${w * 100}%;--i:${i}`;
-  win.append(el);
-  return { el, img: `width:${100 / w}%;left:${(-cuts[i] / w) * 100}%` };
-});
-
-const picture = (p) => Object.assign(new Image(), { alt: '', width: 1800, height: 900, sizes: '(max-width: 760px) 60vw, 100vw', srcset: `${p.small} 900w, ${p.src} 1800w` });
-let now = -1, paused = false, over = false, visible = true, timer = 0;
-
-async function show(i) {
-  const p = projects[i], first = now < 0;
-  try { await picture(p).decode(); } catch { return; }
-  now = i;
-  for (const c of cols) {
-    const lay = document.createElement('div'), img = picture(p);
-    lay.className = 'lay up';
-    img.style.cssText = c.img;
-    lay.append(img);
-    c.el.append(lay);
-  }
-  word.getBoundingClientRect();
-  for (const c of cols) c.el.lastChild.classList.remove('up');
-  capLink.href = `#${p.id}`;
-  capLink.replaceChildren(Object.assign(document.createElement('b'), { textContent: p.name }), Object.assign(document.createElement('span'), { textContent: p.kind }));
-  capLink.hidden = false;
-  setTimeout(() => {
-    for (const c of cols) while (c.el.children.length > 1) c.el.firstChild.remove();
-    if (first) word.classList.add('ready');
-    if (!calm.matches) picture(projects[(i + 1) % projects.length]).decode().catch(() => {});
-  }, calm.matches ? 0 : 1300);
-}
-
-function tick() {
-  clearTimeout(timer);
-  word.classList.toggle('still', paused || !visible);
-  if (paused || over || !visible || document.hidden || calm.matches) return;
-  timer = setTimeout(async () => { await show((now + 1) % projects.length); tick(); }, 4600);
-}
-
-win.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { over = true; tick(); } });
-win.addEventListener('pointerleave', () => { over = false; tick(); });
-win.addEventListener('click', (e) => {
-  if (now < 0) return;
-  const r = word.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-  go(projects[now].id, clamp(cuts.findIndex((c) => x < c) - 1, 0, LETTERS.length - 1));
-});
-
-function setPaused(v) {
-  paused = v;
-  pauseBtn.textContent = v ? t.play : t.pause;
-  tick();
-}
-pauseBtn.addEventListener('click', () => setPaused(!paused));
-pauseBtn.hidden = calm.matches;
-calm.addEventListener('change', () => { pauseBtn.hidden = calm.matches; tick(); });
-document.addEventListener('visibilitychange', tick);
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; tick(); }).observe(word);
-
-/* ---------- prolaz kroz slovo do projekta ---------- */
-// točka usred poteza svakog slova: S, E, K, O, R, A
-const PIVOT = [[0.5, 0.5], [0.19, 0.5], [0.165, 0.5], [0.155, 0.5], [0.17, 0.5], [0.5, 0.69]];
-let travelling = false;
-
-function go(id, i) {
-  if (travelling) return;
-  if (calm.matches) return openWork(id);
-  travelling = true;
-  const NS = 'http://www.w3.org/2000/svg', l = LETTERS[i];
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'portal');
-  const path = document.createElementNS(NS, 'path');
-  path.setAttribute('fill', byId[id].color);
-  path.setAttribute('d', l.d);
-  svg.append(path);
-  document.body.append(svg);
-  const r = word.getBoundingClientRect(), k0 = r.width / W;
-  const px = l.x + PIVOT[i][0] * l.w, py = PIVOT[i][1] * H;
-  const from = [r.left + px * k0, r.top + py * k0], to = [innerWidth / 2, innerHeight / 2];
-  // najtanji potez oko središta mora prekriti cijeli ekran
-  const grow = Math.hypot(innerWidth, innerHeight) / 2 / 80 / k0;
-  const D = 720, t0 = performance.now();
-  const frame = (at) => {
-    const p = clamp((at - t0) / D, 0, 1);
-    const k = k0 * Math.exp(Math.log(grow) * p * p * (1.6 - 0.6 * p));
-    const m = 1 - (1 - p) ** 2;
-    const x = from[0] + (to[0] - from[0]) * m, y = from[1] + (to[1] - from[1]) * m;
-    path.setAttribute('transform', `translate(${x - px * k} ${y - py * k}) scale(${k})`);
-    path.setAttribute('opacity', clamp(p * 6, 0, 1));
-    if (p < 1) return requestAnimationFrame(frame);
-    openWork(id);
-    svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 60, fill: 'both' }).finished.then(() => { svg.remove(); travelling = false; });
-  };
-  requestAnimationFrame(frame);
-}
-
-show(0).then(() => setPaused(false));
-
-/* ---------- zaglavlje poprima boju onoga što je ispod njega ---------- */
+/* ---------- zaglavlje poprima boju plohe koja je ispod njega ---------- */
 {
-  const top = $('.top'), zones = $$('[data-bar]');
+  const top = $('.top'), zones = $$('.hero, .sc, .more, .ask, .end').map((z) => [z, z.dataset.t, getComputedStyle(z).backgroundColor]);
   let queued = false;
-  const paintBar = () => {
+  const paint = () => {
     queued = false;
-    document.documentElement.classList.toggle('scrolled', scrollY > word.offsetHeight * 0.9);
-    const h = top.offsetHeight, w = document.documentElement.clientWidth, mid = w / 2;
-    const boxes = zones.map((z) => [z.dataset.bar || (scrollY > 2 ? '#fff' : 'transparent'), z.getBoundingClientRect()]);
-    const at = (x, y) => boxes.findLast(([, b]) => b.top <= y && b.bottom > y && b.left <= x && b.right > x)?.[0] ?? 'transparent';
-    const row = (y) => [at(1, y), at(w - 2, y)];
-    const a = row(0), b = row(h - 1);
-    // granica dvaju polja koja upravo prolazi kroz zaglavlje
-    const edge = a.join() === b.join() ? h : Math.min(h, ...boxes.map(([, x]) => x.top).filter((y) => y > 0 && y < h));
-    const band = ([l, r]) => `linear-gradient(90deg, ${l} ${mid}px, ${r} ${mid}px)`;
-    top.style.background = `${band(a)} 0 0 / 100% ${edge}px no-repeat, ${band(b)} 0 ${edge}px / 100% ${h - edge}px no-repeat`;
-    top.classList.toggle('dark', (edge > h / 2 ? a : b)[0] === '#000');
+    const h = top.offsetHeight, boxes = zones.map(([z, tone, color]) => ({ tone, color, y: z.getBoundingClientRect() }));
+    const at = (y) => boxes.findLast((b) => b.y.top <= y && b.y.bottom > y) ?? boxes[0];
+    const a = at(0), b = at(h - 1);
+    // granica dviju ploha koja upravo prolazi kroz zaglavlje
+    const edge = a === b ? h : clamp(b.y.top, 0, h);
+    top.style.background = `linear-gradient(${a.color} ${edge}px, ${b.color} ${edge}px)`;
+    top.dataset.t = (edge > h / 2 ? a : b).tone;
   };
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paintBar); } };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  paintBar();
+  paint();
+}
+
+/* ---------- oko ptice prati miš ili dodir, a dok se piše upit gleda u polje ---------- */
+if (!calm.matches) {
+  const eyes = $$('.ziva .b-eye');
+  const look = (x, y) => {
+    for (const eye of eyes) {
+      const r = eye.getBoundingClientRect(), dx = x - r.x - r.width / 2, dy = y - r.y - r.height / 2, d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 220) * 1.5;
+      eye.style.translate = `${(dx / d) * m}px ${(dy / d) * m}px`;
+    }
+  };
+  addEventListener('pointermove', (e) => look(e.clientX, e.clientY), { passive: true });
+  $('#form').addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); look(r.x + r.width / 3, r.y + r.height / 2); });
 }
 
 // Promjena rasporeda iznad kliknutog elementa ne smije ga pomaknuti s mjesta.
@@ -239,7 +139,6 @@ const once = (el, fn, threshold = 0.45) => {
     at = i;
     slides.forEach((s, n) => s.classList.toggle('on', n === i));
     count.textContent = i + 1;
-    document.documentElement.style.setProperty('--web', slides[i].dataset.color);
   };
   const to = (i) => rail.scrollTo({ left: stops()[(i + slides.length) % slides.length], behavior: calm.matches ? 'instant' : 'smooth' });
   rail.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(read); } }, { passive: true });
